@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { FeaturedTemplates } from '@/components/home/FeaturedTemplates'
+import { SuratSEOContent } from '@/components/city/SuratSEOContent'
+import { KolkataSEOContent } from '@/components/city/KolkataSEOContent'
 
 const CITIES = [
   'mumbai', 'delhi', 'bangalore', 'ahmedabad', 'chennai',
@@ -38,10 +40,10 @@ const CITY_H1: Record<string, string> = {
   mumbai: 'Digital Wedding Invitation in Mumbai — Animated Cards at ₹499',
   ahmedabad: 'Digital Wedding Invitation in Ahmedabad — Share on WhatsApp for ₹499',
   jaipur: 'Digital Wedding Invitation in Jaipur — Beautiful Animated Shaadi Cards',
-  surat: 'Digital Wedding Invitation in Surat — WhatsApp-Ready for Just ₹499',
+  surat: 'Wedding Invitation Card in Surat: Animated, WhatsApp-Ready, ₹499',
   chennai: 'Digital Wedding Invitation in Chennai — Animated Cards at ₹499',
   pune: 'Digital Wedding Invitation in Pune — Share Instantly on WhatsApp',
-  kolkata: 'Digital Wedding Invitation in Kolkata — Animated Shaadi Cards ₹499',
+  kolkata: 'Wedding Invitation Card in Kolkata: Animated, WhatsApp-Ready, ₹499',
   hyderabad: 'Digital Wedding Invitation in Hyderabad — Animated, WhatsApp-Ready',
   bangalore: 'Digital Wedding Invitation in Bangalore — Animated, WhatsApp-Ready, ₹499',
 }
@@ -57,6 +59,24 @@ const OTHER_CITIES = [
   { slug: 'kolkata', name: 'Kolkata' },
   { slug: 'hyderabad', name: 'Hyderabad' },
 ]
+
+const CUSTOM_CITY_METADATA: Record<
+  string,
+  { title: string; description: string; imageAlt: string }
+> = {
+  surat: {
+    title: 'Wedding Invitation Card Surat | Animated WhatsApp ₹499',
+    description:
+      'Wedding invitation card in Surat? Create an animated WhatsApp invite for ₹499. Gujarati and English designs, ready in minutes. Free preview available.',
+    imageAlt: 'Wedding invitation card Surat, animated WhatsApp wedding invitation by WedVibe',
+  },
+  kolkata: {
+    title: 'Wedding Invitation Card Kolkata | Animated WhatsApp ₹499',
+    description:
+      'Wedding invitation card in Kolkata? Create an animated WhatsApp invite for ₹499. Bengali and English details, ready in minutes. Free preview available.',
+    imageAlt: 'Wedding invitation card Kolkata, animated WhatsApp wedding invitation by WedVibe',
+  },
+}
 
 export async function generateStaticParams() {
   return CITIES.map((city) => ({ city }))
@@ -92,6 +112,44 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
     kolkata: `Kolkata weddings, digital-style. Animated WhatsApp shaadi cards at ₹499. Share your wedding invitation with 100s of guests in minutes. Book yours today!`,
     hyderabad: `Hyderabad couples — animated digital wedding cards at ₹499. WhatsApp-ready shaadi invitations perfect for Telugu & Urdu weddings. Order in minutes!`,
     bangalore: `Bangalore couples — animated digital wedding invitations at ₹499. WhatsApp-ready shaadi cards that reflect your modern yet rooted celebration. Order now!`,
+  }
+
+  const customMeta = CUSTOM_CITY_METADATA[city]
+  if (customMeta) {
+    const canonical = `https://wedvibe.in/digital-wedding-invitation-${city}`
+    return {
+      title: {
+        absolute: customMeta.title,
+      },
+      description: customMeta.description,
+      alternates: {
+        canonical,
+      },
+      openGraph: {
+        title: customMeta.title,
+        description: customMeta.description,
+        url: canonical,
+        images: [
+          {
+            url: '/engagement-hero.png',
+            width: 1200,
+            height: 630,
+            alt: customMeta.imageAlt,
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: customMeta.title,
+        description: customMeta.description,
+        images: [
+          {
+            url: '/engagement-hero.png',
+            alt: customMeta.imageAlt,
+          },
+        ],
+      },
+    }
   }
 
   return {
@@ -148,90 +206,96 @@ export default async function CityLandingPage({ params }: { params: Promise<{ ci
       <FeaturedTemplates />
 
       {/* SEO Content Section */}
-      <section className="bg-white py-20 px-4 sm:px-6 lg:px-8 border-t border-[#e8c97e]/20">
-        <div className="max-w-3xl mx-auto space-y-8">
-          <h2 className="font-playfair text-3xl sm:text-4xl font-bold text-[#2a1810] leading-tight">
-            Digital Wedding Invitations in {cityName} — Animated, WhatsApp-Ready, ₹499
-          </h2>
+      {city === 'surat' ? (
+        <SuratSEOContent />
+      ) : city === 'kolkata' ? (
+        <KolkataSEOContent />
+      ) : (
+        <section className="bg-white py-20 px-4 sm:px-6 lg:px-8 border-t border-[#e8c97e]/20">
+          <div className="max-w-3xl mx-auto space-y-8">
+            <h2 className="font-playfair text-3xl sm:text-4xl font-bold text-[#2a1810] leading-tight">
+              Digital Wedding Invitations in {cityName} — Animated, WhatsApp-Ready, ₹499
+            </h2>
 
-          <div className="space-y-4 text-[#6b3d2a] text-base sm:text-lg leading-relaxed">
-            <p>
-              {cityName} weddings are known for their warmth, colour, and unforgettable celebrations.
-              Whether you&apos;re planning an intimate gathering or a grand multi-day affair, your
-              wedding invitation sets the tone for everything that follows. WedVibe brings you
-              beautiful animated digital wedding invitations crafted specifically for {cityName} couples.
-            </p>
-            <p>{cultureNote}</p>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="font-playfair text-2xl sm:text-3xl font-bold text-[#2a1810]">
-              Why {cityName} Couples Love WedVibe
-            </h3>
             <div className="space-y-4 text-[#6b3d2a] text-base sm:text-lg leading-relaxed">
               <p>
-                Gone are the days of waiting weeks for printed cards. With WedVibe, your digital wedding
-                invitation in {cityName} is ready within minutes and shared instantly on WhatsApp —
-                reaching family and friends across {cityName} and beyond in seconds. No courier delays,
-                no extra printing costs.
+                {cityName} weddings are known for their warmth, colour, and unforgettable celebrations.
+                Whether you&apos;re planning an intimate gathering or a grand multi-day affair, your
+                wedding invitation sets the tone for everything that follows. WedVibe brings you
+                beautiful animated digital wedding invitations crafted specifically for {cityName} couples.
               </p>
-              <p>
-                Our animated wedding cards are priced at just ₹499 — that&apos;s less than a single
-                printed card, but infinitely more impressive. Each design features smooth animations,
-                elegant typography, and customisable details including venue, date, and all pre-wedding
-                events.
+              <p>{cultureNote}</p>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="font-playfair text-2xl sm:text-3xl font-bold text-[#2a1810]">
+                Why {cityName} Couples Love WedVibe
+              </h3>
+              <div className="space-y-4 text-[#6b3d2a] text-base sm:text-lg leading-relaxed">
+                <p>
+                  Gone are the days of waiting weeks for printed cards. With WedVibe, your digital wedding
+                  invitation in {cityName} is ready within minutes and shared instantly on WhatsApp —
+                  reaching family and friends across {cityName} and beyond in seconds. No courier delays,
+                  no extra printing costs.
+                </p>
+                <p>
+                  Our animated wedding cards are priced at just ₹499 — that&apos;s less than a single
+                  printed card, but infinitely more impressive. Each design features smooth animations,
+                  elegant typography, and customisable details including venue, date, and all pre-wedding
+                  events.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="font-playfair text-2xl sm:text-3xl font-bold text-[#2a1810]">
+                Get Your {cityName} Digital Shaadi Card Today
+              </h3>
+              <p className="text-[#6b3d2a] text-base sm:text-lg leading-relaxed">
+                Simply choose a template, add your details, and share on WhatsApp. Thousands of couples
+                from {cityName} have already made the switch to digital invitations — join them and make
+                your wedding memorable from the very first invite.
               </p>
             </div>
-          </div>
 
-          <div className="space-y-4">
-            <h3 className="font-playfair text-2xl sm:text-3xl font-bold text-[#2a1810]">
-              Get Your {cityName} Digital Shaadi Card Today
-            </h3>
-            <p className="text-[#6b3d2a] text-base sm:text-lg leading-relaxed">
-              Simply choose a template, add your details, and share on WhatsApp. Thousands of couples
-              from {cityName} have already made the switch to digital invitations — join them and make
-              your wedding memorable from the very first invite.
-            </p>
-          </div>
-
-          {/* CTA Button */}
-          <div className="pt-2">
-            <Link
-              href="/templates"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-[#6b1d2f] to-[#4a101f] text-gold-light font-semibold text-base hover:shadow-luxury-hover transition-all duration-300 hover:-translate-y-0.5 shadow-luxury border border-maroon/50"
-            >
-              Create Your {cityName} Wedding Card
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            {/* CTA Button */}
+            <div className="pt-2">
+              <Link
+                href="/templates"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-[#6b1d2f] to-[#4a101f] text-gold-light font-semibold text-base hover:shadow-luxury-hover transition-all duration-300 hover:-translate-y-0.5 shadow-luxury border border-maroon/50"
               >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
+                Create Your {cityName} Wedding Card
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </Link>
+            </div>
 
-          {/* Internal links */}
-          <div className="flex flex-wrap gap-4 pt-6 border-t border-[#e8c97e]/20 text-sm">
-            <Link href="/templates" className="text-[#a0522d] underline underline-offset-4 hover:text-[#7a3a20]">
-              Browse all animated templates
-            </Link>
-            <Link href="/pricing" className="text-[#a0522d] underline underline-offset-4 hover:text-[#7a3a20]">
-              View full pricing
-            </Link>
-            <Link href="/how-it-works" className="text-[#a0522d] underline underline-offset-4 hover:text-[#7a3a20]">
-              How does WedVibe work?
-            </Link>
+            {/* Internal links */}
+            <div className="flex flex-wrap gap-4 pt-6 border-t border-[#e8c97e]/20 text-sm">
+              <Link href="/templates" className="text-[#a0522d] underline underline-offset-4 hover:text-[#7a3a20]">
+                Browse all animated templates
+              </Link>
+              <Link href="/pricing" className="text-[#a0522d] underline underline-offset-4 hover:text-[#7a3a20]">
+                View full pricing
+              </Link>
+              <Link href="/how-it-works" className="text-[#a0522d] underline underline-offset-4 hover:text-[#7a3a20]">
+                How does WedVibe work?
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Also Serving Couples In — horizontal link list */}
       <section className="bg-[#fdf8f4] border-t border-[#e8c97e]/20 py-12 px-4 sm:px-6 lg:px-8">
