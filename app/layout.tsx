@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/Footer'
 import { WhatsAppFAB } from '@/components/layout/WhatsAppFAB'
 import { MainLayoutWrapper } from '@/components/layout/MainLayoutWrapper'
 import { MetaPixel } from '@/components/analytics/MetaPixel'
+import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import './globals.css'
 
 const playfair = Playfair_Display({
@@ -175,6 +176,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-[#fffaf5] text-[#2a1810]">
         <MetaPixel />
+        <GoogleAnalytics />
         <Toaster position="top-center" toastOptions={{ duration: 4000 }} />
         <MainLayoutWrapper>{children}</MainLayoutWrapper>
       </body>
