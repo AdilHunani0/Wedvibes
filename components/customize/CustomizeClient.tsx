@@ -11,6 +11,7 @@ import toast from 'react-hot-toast'
 import { getSchemaForTemplate, generateInitialData } from '@/lib/template-schemas'
 import { useAuth } from '@/hooks/useAuth'
 import { useCredits } from '@/hooks/useCredits'
+import { buildTemplateMetaParams, generateMetaEventId, trackMetaPixelEvent } from '@/lib/meta-pixel'
 
 // ─── Razorpay script loader (idempotent) ──────────────────────────────────────
 function loadRazorpayScript(): Promise<boolean> {
@@ -192,6 +193,7 @@ export function CustomizeClient({
           },
           handler: async (res: RazorpayResponse) => {
             try {
+              const purchaseEventId = generateMetaEventId('pur')
               const verifyRes = await fetch('/api/orders/verify', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -200,6 +202,7 @@ export function CustomizeClient({
                   razorpayOrderId: res.razorpay_order_id,
                   razorpayPaymentId: res.razorpay_payment_id,
                   razorpaySignature: res.razorpay_signature,
+                  metaEventId: purchaseEventId,
                 }),
               })
 
@@ -207,6 +210,18 @@ export function CustomizeClient({
                 const verifyErr = await verifyRes.json().catch(() => ({}))
                 throw new Error(verifyErr.error || 'Payment signature verification failed.')
               }
+
+              trackMetaPixelEvent(
+                'Purchase',
+                buildTemplateMetaParams({
+                  id: template.id,
+                  name: template.name,
+                  category: template.category,
+                  priceInPaise: template.price,
+                  includeNumItems: true,
+                }),
+                purchaseEventId
+              )
 
               resolve(res.razorpay_payment_id)
             } catch (err: unknown) {
@@ -235,12 +250,14 @@ export function CustomizeClient({
       // Step A: Create order record + save customization
       toast.loading('Saving details & processing payment...', { id: 'credit-pay' })
 
+      const checkoutEventId = generateMetaEventId('ic')
       const orderRes = await fetch('/api/orders/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           templateId: template.id,
           customization: formData,
+          metaEventId: checkoutEventId,
         }),
       })
 
@@ -248,6 +265,18 @@ export function CustomizeClient({
       if (!orderRes.ok) {
         throw new Error(orderBody.error || 'Failed to create order')
       }
+
+      trackMetaPixelEvent(
+        template.price === 0 ? 'Lead' : 'InitiateCheckout',
+        buildTemplateMetaParams({
+          id: template.id,
+          name: template.name,
+          category: template.category,
+          priceInPaise: template.price,
+          includeNumItems: true,
+        }),
+        checkoutEventId
+      )
 
       const { orderId } = orderBody
 
@@ -360,6 +389,7 @@ export function CustomizeClient({
       console.log('[Pay] Step B: creating order, templateId=', template.id)
       toast.loading('Saving your details…', { id: 'order-save' })
 
+      const checkoutEventId = generateMetaEventId('ic')
       const orderRes = await fetch('/api/orders/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -367,6 +397,7 @@ export function CustomizeClient({
           templateId: template.id,
           guestEmail: guestEmail || (currentUser ? undefined : 'guest@wedvibe.in'),
           customization: formData,
+          metaEventId: checkoutEventId,
         }),
       })
 
@@ -376,6 +407,18 @@ export function CustomizeClient({
       if (!orderRes.ok) {
         throw new Error(orderBody.error || `Order creation failed (${orderRes.status})`)
       }
+
+      trackMetaPixelEvent(
+        template.price === 0 ? 'Lead' : 'InitiateCheckout',
+        buildTemplateMetaParams({
+          id: template.id,
+          name: template.name,
+          category: template.category,
+          priceInPaise: template.price,
+          includeNumItems: true,
+        }),
+        checkoutEventId
+      )
 
       const { orderId } = orderBody
       toast.success('Details saved!', { id: 'order-save' })

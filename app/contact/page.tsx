@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { MetaTrackedLink } from '@/components/analytics/MetaTrackedLink'
 
 export const metadata = {
   title: 'Contact WedVibe — WhatsApp Wedding Card Support | WedVibe',
@@ -33,9 +34,13 @@ export default function ContactPage() {
             </div>
             <h3 className="font-playfair text-xl font-bold text-[#2a1810]">Email Us</h3>
             <p className="text-[#6b3d2a] text-sm">Our friendly team is here to help.</p>
-            <a href="mailto:hello@wedvibe.com" className="text-[#a0522d] font-semibold hover:text-[#8b2635] transition-colors">
+            <MetaTrackedLink
+              href="mailto:hello@wedvibe.com"
+              leadLabel="Contact Email"
+              className="text-[#a0522d] font-semibold hover:text-[#8b2635] transition-colors"
+            >
               hello@wedvibe.com
-            </a>
+            </MetaTrackedLink>
           </div>
 
           <div className="bg-white/80 backdrop-blur-sm p-8 rounded-3xl shadow-lg border border-[#e8c97e]/30 text-center flex flex-col items-center space-y-4 hover:shadow-xl hover:border-[#c9a96e] transition-all duration-300">
@@ -44,14 +49,15 @@ export default function ContactPage() {
             </div>
             <h3 className="font-playfair text-xl font-bold text-[#2a1810]">WhatsApp</h3>
             <p className="text-[#6b3d2a] text-sm">Available Mon-Fri, 9am - 6pm IST.</p>
-            <a 
-              href="https://wa.me/yourwhatsappnumber" 
+            <MetaTrackedLink
+              href="https://wa.me/yourwhatsappnumber"
               target="_blank"
               rel="noopener noreferrer"
+              leadLabel="Contact WhatsApp"
               className="text-[#a0522d] font-semibold hover:text-[#8b2635] transition-colors"
             >
               Message Us
-            </a>
+            </MetaTrackedLink>
           </div>
         </div>
 

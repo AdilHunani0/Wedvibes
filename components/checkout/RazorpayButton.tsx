@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { buildTemplateMetaParams, generateMetaEventId, trackMetaPixelEvent } from '@/lib/meta-pixel'
 import type { Order, RazorpayOptions, RazorpayResponse } from '@/lib/types'
 
 interface RazorpayButtonProps {
@@ -63,6 +64,7 @@ export function RazorpayButton({ order, onSuccess, onFailure }: RazorpayButtonPr
         handler: async (res: RazorpayResponse) => {
           setLoading(true)
           try {
+            const purchaseEventId = generateMetaEventId('pur')
             // Verify signature
             const verifyRes = await fetch('/api/orders/verify', {
               method: 'POST',
@@ -72,6 +74,7 @@ export function RazorpayButton({ order, onSuccess, onFailure }: RazorpayButtonPr
                 razorpayOrderId: res.razorpay_order_id,
                 razorpayPaymentId: res.razorpay_payment_id,
                 razorpaySignature: res.razorpay_signature,
+                metaEventId: purchaseEventId,
               }),
             })
 
@@ -79,6 +82,18 @@ export function RazorpayButton({ order, onSuccess, onFailure }: RazorpayButtonPr
               const verifyErr = await verifyRes.json().catch(() => ({}))
               throw new Error(verifyErr.error || 'Signature verification failed')
             }
+
+            trackMetaPixelEvent(
+              'Purchase',
+              buildTemplateMetaParams({
+                id: order.template_id,
+                name: order.template?.name || 'Wedding Card',
+                category: order.template?.category,
+                priceInPaise: order.template?.price,
+                includeNumItems: true,
+              }),
+              purchaseEventId
+            )
 
             onSuccess(res.razorpay_payment_id)
           } catch (err: unknown) {

@@ -5,6 +5,7 @@ import { formatPrice, formatDateShort } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
 import { useCredits } from '@/hooks/useCredits'
+import { generateMetaEventId, trackMetaPixelEvent } from '@/lib/meta-pixel'
 import type { RazorpayOptions, RazorpayResponse } from '@/lib/types'
 
 const PLANS = [
@@ -80,6 +81,7 @@ export function CreditsWidget() {
         },
         handler: async (paymentRes: RazorpayResponse) => {
           try {
+            const purchaseEventId = generateMetaEventId('cpur')
             const verifyRes = await fetch('/api/credits/verify-purchase', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -88,12 +90,28 @@ export function CreditsWidget() {
                 razorpayOrderId: paymentRes.razorpay_order_id,
                 razorpayPaymentId: paymentRes.razorpay_payment_id,
                 razorpaySignature: paymentRes.razorpay_signature,
+                metaEventId: purchaseEventId,
               }),
             })
 
             if (!verifyRes.ok) {
               throw new Error('Verification failed')
             }
+
+            const selectedPlan = PLANS.find((p) => p.id === planId)
+            trackMetaPixelEvent(
+              'Purchase',
+              {
+                currency: 'INR',
+                value: Number((((selectedPlan?.price || 0) as number) / 100).toFixed(2)),
+                content_ids: [planId],
+                content_name: selectedPlan ? `${selectedPlan.name} Credits Pack` : 'Credits Pack',
+                content_category: 'planner_credits',
+                content_type: 'product',
+                num_items: 1,
+              },
+              purchaseEventId
+            )
 
             refetch()
           } catch (err: unknown) {

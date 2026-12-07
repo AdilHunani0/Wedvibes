@@ -5,6 +5,7 @@ import { formatPrice } from '@/lib/utils'
 import { Badge } from '@/components/ui/Badge'
 import { TIER_LABELS, PRICING_FEATURES } from '@/lib/constants'
 import { TemplatePreviewIframe } from '@/components/templates/TemplatePreviewIframe'
+import { MetaViewContent } from '@/components/analytics/MetaViewContent'
 import fs from 'fs/promises'
 import path from 'path'
 import { cache } from 'react'
@@ -315,6 +316,12 @@ export default async function TemplateDetailPage({ params }: PageProps) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <MetaViewContent
+        templateId={template.id}
+        templateName={template.name}
+        category={template.category}
+        priceInPaise={template.price || 0}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}

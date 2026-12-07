@@ -1,5 +1,7 @@
 'use client'
 
+import { trackMetaPixelAndCapi } from '@/lib/meta-pixel'
+
 export function WhatsAppFAB() {
   const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919876543210'
   const message = encodeURIComponent("Hi! I need help with my WedVibe card. 🌸")
@@ -10,6 +12,15 @@ export function WhatsAppFAB() {
       rel="noopener noreferrer"
       id="whatsapp-fab"
       aria-label="Chat on WhatsApp"
+      onClick={() =>
+        trackMetaPixelAndCapi({
+          eventName: 'Lead',
+          customData: {
+            content_name: 'WhatsApp FAB',
+            content_category: 'whatsapp_support',
+          },
+        })
+      }
       className="fixed bottom-6 right-6 z-30 flex items-center gap-2 bg-[#25d366] text-white px-4 py-3 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
     >
       <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">

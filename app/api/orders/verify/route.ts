@@ -3,10 +3,11 @@ import crypto from 'crypto'
 import { createAdminClient } from '@/lib/supabase/server'
 import { sendOrderConfirmationEmail } from '@/lib/resend'
 import { apiError } from '@/lib/api-error'
+import { sendMetaWebsiteEvent } from '@/lib/meta-capi'
 
 export async function POST(req: Request) {
   try {
-    const { orderId, razorpayOrderId, razorpayPaymentId, razorpaySignature } = await req.json()
+    const { orderId, razorpayOrderId, razorpayPaymentId, razorpaySignature, metaEventId } = await req.json()
 
     if (!orderId || !razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.json({ error: 'Missing payment details' }, { status: 400 })
@@ -75,6 +76,29 @@ export async function POST(req: Request) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId: order.id }),
     }).catch((err) => console.error('Background card generation start failed:', err))
+
+    // Server-side Meta CAPI Purchase event (deduplicated with browser Pixel via metaEventId)
+    await sendMetaWebsiteEvent({
+      eventName: 'Purchase',
+      eventId: typeof metaEventId === 'string' ? metaEventId : `purchase_${order.id}`,
+      fullName: order.profile?.full_name,
+      userData: {
+        email: recipientEmail || undefined,
+        phone: order.profile?.phone || undefined,
+        externalId: order.user_id || undefined,
+      },
+      customData: {
+        currency: 'INR',
+        value: Number((((order.template?.price || 0) as number) / 100).toFixed(2)),
+        content_ids: [order.template_id],
+        content_name: order.template?.name || 'Wedding Card',
+        content_category: order.template?.category || undefined,
+        content_type: 'product',
+        num_items: 1,
+        order_id: order.id,
+      },
+      req,
+    })
 
     return NextResponse.json({ success: true })
   } catch (err: unknown) {

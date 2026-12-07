@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import crypto from 'crypto'
 import { createAdminClient, createServerClient } from '@/lib/supabase/server'
 import { apiError } from '@/lib/api-error'
+import { sendMetaWebsiteEvent } from '@/lib/meta-capi'
 
 const CREDIT_PLANS = {
   starter: { name: 'Starter', price: 299900, credits: 24 },
@@ -11,7 +12,7 @@ const CREDIT_PLANS = {
 
 export async function POST(req: Request) {
   try {
-    const { planId, razorpayOrderId, razorpayPaymentId, razorpaySignature } = await req.json()
+    const { planId, razorpayOrderId, razorpayPaymentId, razorpaySignature, metaEventId } = await req.json()
 
     if (!planId || !razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.json({ error: 'Missing payment signature verification details' }, { status: 400 })
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
     // 2. Fetch current profile
     const { data: profile, error: profileError } = await supabaseAdmin
       .from('profiles')
-      .select('credits, full_name')
+      .select('credits, full_name, phone')
       .eq('id', user.id)
       .single()
 
@@ -85,6 +86,29 @@ export async function POST(req: Request) {
         ).catch(console.error)
       }).catch(console.error)
     }
+
+    // 6. Server-side Meta CAPI Purchase event (deduplicated with browser Pixel via metaEventId)
+    await sendMetaWebsiteEvent({
+      eventName: 'Purchase',
+      eventId: typeof metaEventId === 'string' ? metaEventId : `credit_${razorpayPaymentId}`,
+      fullName: profile.full_name,
+      userData: {
+        email: user.email || undefined,
+        phone: profile.phone || undefined,
+        externalId: user.id,
+      },
+      customData: {
+        currency: 'INR',
+        value: Number((plan.price / 100).toFixed(2)),
+        content_ids: [planId],
+        content_name: `${plan.name} Credits Pack`,
+        content_category: 'planner_credits',
+        content_type: 'product',
+        num_items: 1,
+        order_id: razorpayOrderId,
+      },
+      req,
+    })
 
     return NextResponse.json({ success: true, credits: finalCredits })
   } catch (err: unknown) {

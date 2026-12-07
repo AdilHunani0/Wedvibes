@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { GoogleButton } from '@/components/auth/GoogleButton'
 import { supabase } from '@/lib/supabase/client'
+import { trackMetaPixelAndCapi } from '@/lib/meta-pixel'
 import toast from 'react-hot-toast'
 
 function SignupForm() {
@@ -56,6 +57,20 @@ function SignupForm() {
         } catch (syncError) {
           console.warn('Profile sync warning:', syncError)
         }
+
+        trackMetaPixelAndCapi({
+          eventName: 'CompleteRegistration',
+          customData: {
+            content_name: role === 'planner' ? 'Planner Signup' : 'Customer Signup',
+            status: true,
+          },
+          userData: {
+            email: email.trim(),
+            phone: phone || null,
+            fullName,
+            externalId: data.user.id,
+          },
+        })
 
         if (data.session) {
           toast.success('Account created successfully! Welcome 🌸')

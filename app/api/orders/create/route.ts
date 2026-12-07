@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server'
 import { createServerClient, createAdminClient } from '@/lib/supabase/server'
 import { apiError } from '@/lib/api-error'
 import { validateAndSanitizeCustomization } from '@/lib/validations/customization'
+import { sendMetaWebsiteEvent } from '@/lib/meta-capi'
 
 export async function POST(req: Request) {
   try {
     const supabase = await createServerClient()
     const { data: { user } } = await supabase.auth.getUser()
 
-    const { templateId, guestEmail, customization } = await req.json()
+    const { templateId, guestEmail, customization, metaEventId } = await req.json()
 
     if (!templateId || !customization) {
       return NextResponse.json(
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     // Get template info to check if price is 0 (free)
     const { data: tData } = await adminSupabase
       .from('templates')
-      .select('price')
+      .select('id, name, category, price')
       .eq('id', templateId)
       .single()
 
@@ -105,6 +106,26 @@ export async function POST(req: Request) {
       await adminSupabase.from('orders').delete().eq('id', order.id)
       throw new Error(customError.message)
     }
+
+    await sendMetaWebsiteEvent({
+      eventName: isFree ? 'Lead' : 'InitiateCheckout',
+      eventId: typeof metaEventId === 'string' ? metaEventId : undefined,
+      userData: {
+        email: guestEmail || user?.email || undefined,
+        externalId: user?.id || undefined,
+      },
+      customData: {
+        currency: 'INR',
+        value: Number((((tData?.price || 0) as number) / 100).toFixed(2)),
+        content_ids: [templateId],
+        content_name: tData?.name || undefined,
+        content_category: tData?.category || undefined,
+        content_type: 'product',
+        num_items: 1,
+        order_id: order.id,
+      },
+      req,
+    })
 
     return NextResponse.json({ orderId: order.id })
   } catch (err: unknown) {
