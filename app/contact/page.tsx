@@ -9,6 +9,11 @@ export const metadata = {
 }
 
 export default function ContactPage() {
+  const supportEmail = 'support@wedvibe.in'
+  const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '918200736691').replace(/\D/g, '')
+  const whatsappMessage = encodeURIComponent('Hi! I need help with my WedVibe digital wedding invitation.')
+  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`
+
   return (
     <main className="min-h-screen bg-[#fcf9f5] py-20 px-6 sm:px-12 relative overflow-hidden">
       {/* Decorative background elements */}
@@ -35,11 +40,11 @@ export default function ContactPage() {
             <h3 className="font-playfair text-xl font-bold text-[#2a1810]">Email Us</h3>
             <p className="text-[#6b3d2a] text-sm">Our friendly team is here to help.</p>
             <MetaTrackedLink
-              href="mailto:hello@wedvibe.com"
+              href={`mailto:${supportEmail}`}
               leadLabel="Contact Email"
               className="text-[#a0522d] font-semibold hover:text-[#8b2635] transition-colors"
             >
-              hello@wedvibe.com
+              {supportEmail}
             </MetaTrackedLink>
           </div>
 
@@ -50,7 +55,7 @@ export default function ContactPage() {
             <h3 className="font-playfair text-xl font-bold text-[#2a1810]">WhatsApp</h3>
             <p className="text-[#6b3d2a] text-sm">Available Mon-Fri, 9am - 6pm IST.</p>
             <MetaTrackedLink
-              href="https://wa.me/yourwhatsappnumber"
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               leadLabel="Contact WhatsApp"

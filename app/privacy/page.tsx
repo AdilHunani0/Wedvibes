@@ -70,7 +70,7 @@ export default function PrivacyPage() {
             <h2 className="font-playfair text-2xl text-[#2a1810] font-bold">6. Contact Us</h2>
             <p className="text-[#6b3d2a] leading-relaxed">
               If you have questions or comments about this Privacy Policy, please contact us at: <br/>
-              <a href="mailto:hello@wedvibe.com" className="text-[#a0522d] font-semibold hover:underline">hello@wedvibe.com</a>
+              <a href="mailto:support@wedvibe.in" className="text-[#a0522d] font-semibold hover:underline">support@wedvibe.in</a>
             </p>
           </section>
 
