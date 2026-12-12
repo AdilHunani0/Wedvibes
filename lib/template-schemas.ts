@@ -746,7 +746,60 @@ export const roseBloomWeddingSchema: TemplateFormConfig = {
   ],
 }
 
+export const royalNavyDoorSchema: TemplateFormConfig = {
+  slug: 'royal-navy-door',
+  steps: [
+    {
+      title: 'Couple Details',
+      description: 'Names, banner quote, and couple photos.',
+      fields: [
+        { name: 'bride_name', label: "Bride's Name 👰", type: 'text', placeholder: 'e.g. Priya', required: true },
+        { name: 'groom_name', label: "Groom's Name 🤵", type: 'text', placeholder: 'e.g. Arjun', required: true },
+        { name: 'couple_tagline', label: 'Together Banner Quote 💭', type: 'text', placeholder: 'e.g. Two families, one celebration — a day of joy' },
+        { name: 'couple_photos', label: 'Couple Photos (Hero & Ceremony/Footer — up to 2) 📸', type: 'photo', maxPhotos: 2 },
+      ],
+    },
+    {
+      title: 'Wedding Ceremony',
+      description: 'Date, time, venue, and Google Maps directions.',
+      fields: [
+        { name: 'wedding_date', label: 'Wedding Date 📅', type: 'date', required: true },
+        { name: 'scratch_location', label: 'City / Location 🌆', type: 'text', placeholder: 'e.g. Mumbai', required: true },
+        { name: 'wedding_time', label: 'Ceremony Time ⏰', type: 'text', placeholder: 'e.g. 7:00 PM Onwards', required: true },
+        { name: 'wedding_venue_name', label: 'Venue Name 🏰', type: 'text', placeholder: 'e.g. The Taj Mahal Palace', required: true },
+        { name: 'wedding_venue_address', label: 'Venue Address (used for Google Maps) 📍', type: 'textarea', placeholder: 'Full venue address for Google Maps directions', rows: 2 },
+        { name: 'wedding_muhurat_note', label: 'Attire / Ceremony Note 📝', type: 'text', placeholder: 'e.g. Traditional attire is requested' },
+      ],
+    },
+    {
+      title: 'Photo Wall',
+      description: 'Upload up to 6 polaroid photos and customise each frame caption.',
+      fields: [
+        { name: 'gallery_photos', label: 'Photo Wall Memories (up to 6) 📸', type: 'photo', maxPhotos: 6 },
+        { name: 'gallery_caption_1', label: 'Frame 1 Caption 🏷️', type: 'text', placeholder: 'e.g. Us' },
+        { name: 'gallery_caption_2', label: 'Frame 2 Caption 🏷️', type: 'text', placeholder: 'e.g. Forever' },
+        { name: 'gallery_caption_3', label: 'Frame 3 Caption 🏷️', type: 'text', placeholder: 'e.g. First Date' },
+        { name: 'gallery_caption_4', label: 'Frame 4 Caption 🏷️', type: 'text', placeholder: 'e.g. The Proposal' },
+        { name: 'gallery_caption_5', label: 'Frame 5 Caption 🏷️', type: 'text', placeholder: 'e.g. Adventures' },
+        { name: 'gallery_caption_6', label: 'Frame 6 Caption 🏷️', type: 'text', placeholder: 'e.g. Pre-Wedding' },
+      ],
+    },
+    {
+      title: 'Family & RSVP',
+      description: 'Parents names from both sides and RSVP closing line.',
+      fields: [
+        { name: 'bride_father_name', label: "Bride's Father", type: 'text', placeholder: 'e.g. Mr. Ramesh Sharma' },
+        { name: 'bride_mother_name', label: "Bride's Mother", type: 'text', placeholder: 'e.g. Mrs. Savitha Sharma' },
+        { name: 'groom_father_name', label: "Groom's Father", type: 'text', placeholder: 'e.g. Mr. Suresh Kumar' },
+        { name: 'groom_mother_name', label: "Groom's Mother", type: 'text', placeholder: 'e.g. Mrs. Sunitha Kumar' },
+        { name: 'rsvp_note', label: 'RSVP Message 💌', type: 'text', placeholder: 'e.g. Kindly Respond By 1 February 2026' },
+      ],
+    },
+  ],
+}
+
 export const templateSchemas: Record<string, TemplateFormConfig> = {
+  'royal-navy-door': royalNavyDoorSchema,
   'rose-bloom-wedding': roseBloomWeddingSchema,
   'royal-dark-wedding': royalDarkWeddingSchema,
   'destination-beach-wedding': destinationBeachWeddingSchema,

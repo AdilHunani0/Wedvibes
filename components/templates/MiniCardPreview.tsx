@@ -45,16 +45,32 @@ export function MiniCardPreview({
         if (!isMounted) return;
         let h = html;
         // Generic fallbacks for placeholders so assets don't 404
+        const isRoyalNavyDoor = htmlFilePath.includes('royal-navy-door');
         const genericImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600';
+        if (isRoyalNavyDoor) {
+          h = h.replace(/\{\{COUPLE_PHOTOS_1\}\}/g, '/our-wedding-story-1.jpg');
+          h = h.replace(/\{\{COUPLE_PHOTOS_2\}\}/g, '/our-wedding-story-2.jpg');
+          h = h.replace(/\{\{GALLERY_PHOTOS_1\}\}/g, '/our-wedding-story-1.jpg');
+          h = h.replace(/\{\{GALLERY_PHOTOS_2\}\}/g, '/our-wedding-story-2.jpg');
+        }
         h = h.replace(/\{\{COUPLE_PHOTOS_\d+\}\}/g, genericImg);
         h = h.replace(/\{\{GALLERY_PHOTOS_\d+\}\}/g, genericImg);
         h = h.replace(/\{\{PHOTO_\d+\}\}/g, genericImg);
         h = h.replace(/\{\{BRIDE_FAMILY_PHOTO_1\}\}/g, genericImg);
         h = h.replace(/\{\{GROOM_FAMILY_PHOTO_1\}\}/g, genericImg);
-        
-        h = h.replace(/\{\{COUPLE_INITIALS\}\}/g, 'G&B');
+
+        h = h.replace(/\{\{BRIDE_NAME\}\}/g, isRoyalNavyDoor ? 'Priya' : 'Simran');
+        h = h.replace(/\{\{GROOM_NAME\}\}/g, isRoyalNavyDoor ? 'Arjun' : 'Kabir');
+        h = h.replace(/\{\{PERSON1_NAME\}\}/g, 'Arjun');
+        h = h.replace(/\{\{PERSON2_NAME\}\}/g, 'Priya');
+        h = h.replace(/\{\{COUPLE_TAGLINE\}\}/g, isRoyalNavyDoor ? 'Two families, one celebration — a day of joy' : 'Two souls, one heart');
+        h = h.replace(/\{\{COUPLE_INITIALS\}\}/g, isRoyalNavyDoor ? 'P&amp;A' : 'G&B');
         h = h.replace(/\{\{BRIDE_PARENTS\}\}/g, 'D/o Mr. & Mrs. Sharma');
         h = h.replace(/\{\{GROOM_PARENTS\}\}/g, 'S/o Mr. & Mrs. Singh');
+        h = h.replace(/\{\{BRIDE_FATHER_NAME\}\}/g, 'Mr. Ramesh Sharma');
+        h = h.replace(/\{\{BRIDE_MOTHER_NAME\}\}/g, 'Mrs. Savitha Sharma');
+        h = h.replace(/\{\{GROOM_FATHER_NAME\}\}/g, 'Mr. Suresh Kumar');
+        h = h.replace(/\{\{GROOM_MOTHER_NAME\}\}/g, 'Mrs. Sunitha Kumar');
         h = h.replace(/\{\{BRIDE_BIO\}\}/g, 'A beautiful soul');
         h = h.replace(/\{\{GROOM_BIO\}\}/g, 'A handsome prince');
         h = h.replace(/\{\{STORY_YEAR_1\}\}/g, '2021');
@@ -67,26 +83,38 @@ export function MiniCardPreview({
         h = h.replace(/\{\{STORY_HEADING_3\}\}/g, 'Forever');
         h = h.replace(/\{\{STORY_TEXT_3\}\}/g, 'Tying the knot...');
         h = h.replace(/\{\{SCRATCH_DATE\}\}/g, '21 — 23 NOVEMBER 2026');
-        h = h.replace(/\{\{SCRATCH_LOCATION\}\}/g, 'Udaipur');
+        h = h.replace(/\{\{SCRATCH_LOCATION\}\}/g, isRoyalNavyDoor ? 'Mumbai' : 'Udaipur');
         h = h.replace(/\{\{COUNTDOWN_TARGET\}\}/g, '2026-11-21T17:30:00+05:30');
-        h = h.replace(/\{\{WEDDING_DATE\}\}/g, '21st Nov 2026');
+        h = h.replace(/\{\{WEDDING_DATE\}\}/g, isRoyalNavyDoor ? '15 February 2026' : '21st Nov 2026');
+        h = h.replace(/\{\{WEDDING_TIME\}\}/g, '7:00 PM Onwards');
+        h = h.replace(/\{\{WEDDING_VENUE_NAME\}\}/g, 'The Taj Mahal Palace');
+        h = h.replace(/\{\{WEDDING_VENUE_ADDRESS\}\}/g, 'Apollo Bunder, Mumbai');
+        h = h.replace(/\{\{WEDDING_MUHURAT_NOTE\}\}/g, 'Traditional attire is requested');
+        h = h.replace(/\{\{RSVP_NOTE\}\}/g, 'Kindly Respond By 1 February 2026');
         h = h.replace(/\{\{HALDI_DATE\}\}/g, '20th Nov 2026');
         h = h.replace(/\{\{RECEPTION_DATE\}\}/g, '22nd Nov 2026');
         h = h.replace(/\{\{EVENT_DATE\}\}/g, '21st Nov 2026');
         h = h.replace(/\{\{EVENT_TIME\}\}/g, '11:00 AM');
         h = h.replace(/\{\{VENUE_NAME\}\}/g, 'Grand Palace Hall');
+        h = h.replace(/\{\{GALLERY_CAPTION_1\}\}/g, 'Us');
+        h = h.replace(/\{\{GALLERY_CAPTION_2\}\}/g, 'Forever');
+        h = h.replace(/\{\{GALLERY_CAPTION_3\}\}/g, 'First Date');
+        h = h.replace(/\{\{GALLERY_CAPTION_4\}\}/g, 'The Proposal');
+        h = h.replace(/\{\{GALLERY_CAPTION_5\}\}/g, 'Adventures');
+        h = h.replace(/\{\{GALLERY_CAPTION_6\}\}/g, 'Pre-Wedding');
         h = h.replace(/\{\{PHOTO_LABEL_1\}\}/g, 'Us ♡');
         h = h.replace(/\{\{PHOTO_LABEL_2\}\}/g, 'Her Family');
         h = h.replace(/\{\{PHOTO_LABEL_3\}\}/g, 'Always ♡');
         h = h.replace(/\{\{PHOTO_LABEL_4\}\}/g, 'His Family');
         h = h.replace(/\{\{EVENT_TIME_LABEL\}\}/g, 'Muhurat Time');
         
-        // Strip logic blocks and remaining placeholders
+        // Unwrap location/address conditionals in preview, strip remaining logic blocks and placeholders
+        h = h.replace(/\{\{#if (?:SCRATCH_LOCATION|WEDDING_VENUE_ADDRESS)\}\}([\s\S]*?)\{\{\/if\}\}/g, '$1');
         h = h.replace(/\{\{#if [^}]+\}\}([\s\S]*?)\{\{\/if\}\}/g, '');
         h = h.replace(/\{\{[^}]+\}\}/g, '');
 
         // Auto open doors in mini preview so animated interior & video are visible
-        h = h.replace('</body>', '<script>setTimeout(function(){ if(typeof openDoors==="function") openDoors(); }, 700);</script></body>');
+        h = h.replace('</body>', '<script>setTimeout(function(){ if(typeof openDoors==="function") openDoors(); if(typeof openBook==="function") openBook(); }, 700);</script></body>');
         
         previewHtmlCache.set(htmlFilePath, h);
         setIframeHtml(h);

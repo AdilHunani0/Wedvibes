@@ -25,15 +25,16 @@ function applyPlaceholders(templateSlug: string, html: string, f: CustomizationF
   const bride = d.person2_name || d.bride_name || 'Bride'
   const groom = d.person1_name || d.groom_name || 'Groom'
 
-  const wTime = d.event_time || d.wedding_time || '11:00 AM onwards'
+  const wTime = d.event_time || d.wedding_time || (templateSlug === 'royal-navy-door' ? '7:00 PM Onwards' : '11:00 AM onwards')
   const venue = d.venue_name || d.wedding_venue_name || 'Grand Palace Hall'
-  const addr  = d.venue_address || d.wedding_venue_address || 'Palace Road, Bengaluru'
-  const msg   = d.extra_message || d.couple_tagline || 'Your presence is our biggest blessing.'
+  const addr  = d.venue_address || d.wedding_venue_address || (templateSlug === 'royal-navy-door' ? '' : 'Palace Road, Bengaluru')
+  const msg   = d.extra_message || d.couple_tagline || (templateSlug === 'royal-navy-door' ? 'Two families, one celebration — a day of joy' : 'Your presence is our biggest blessing.')
 
   const isBirthdayCard = templateSlug === 'birthday-love-card'
   const isRoyalDark = templateSlug === 'royal-dark-wedding'
+  const isRoyalNavyDoor = templateSlug === 'royal-navy-door'
 
-  const FALLBACK_PHOTOS = (templateSlug === 'our-wedding-story' || isRoyalDark)
+  const FALLBACK_PHOTOS = (templateSlug === 'our-wedding-story' || isRoyalDark || isRoyalNavyDoor)
     ? [
         '/our-wedding-story-1.jpg',
         '/our-wedding-story-2.jpg',
@@ -110,16 +111,17 @@ function applyPlaceholders(templateSlug: string, html: string, f: CustomizationF
   // Extra / misc
   html = html.replace(/\{\{EXTRA_MESSAGE\}\}/g, escapeHtml(msg))
   html = html.replace(/\{\{COUPLE_TAGLINE\}\}/g, escapeHtml(d.couple_tagline || msg))
-  html = html.replace(/\{\{WEDDING_MUHURAT_NOTE\}\}/g, escapeHtml(d.wedding_muhurat_note || ''))
+  html = html.replace(/\{\{WEDDING_MUHURAT_NOTE\}\}/g, escapeHtml(d.wedding_muhurat_note || (isRoyalNavyDoor ? 'Traditional attire is requested' : '')))
   html = html.replace(/\{\{HALDI_DRESS_CODE\}\}/g, escapeHtml(d.haldi_dress_code || 'Yellow / Pastels'))
   html = html.replace(/\{\{RECEPTION_NOTE\}\}/g, escapeHtml(d.reception_note || ''))
   html = html.replace(/\{\{NIKKAH_NOTE\}\}/g, escapeHtml(d.nikkah_note || ''))
   html = html.replace(/\{\{WALIMA_NOTE\}\}/g, escapeHtml(d.walima_note || ''))
+  html = html.replace(/\{\{RSVP_NOTE\}\}/g, escapeHtml(d.rsvp_note || 'Kindly Respond By 1 February 2026'))
   html = html.replace(/\{\{MUSIC_URL\}\}/g, escapeHtml(safeUrl(d.music_url) || ''))
   
   // Custom templates specific fields
   html = html.replace(/\{\{SCRATCH_DATE\}\}/g, escapeHtml(formatDate(d.scratch_date, '21 November 2026')))
-  html = html.replace(/\{\{SCRATCH_LOCATION\}\}/g, escapeHtml(d.scratch_location || 'Friday through Sunday · Udaipur'))
+  html = html.replace(/\{\{SCRATCH_LOCATION\}\}/g, escapeHtml(d.scratch_location || (isRoyalNavyDoor ? 'Mumbai' : 'Friday through Sunday · Udaipur')))
   const defaultCountdown = d.scratch_date ? `${d.scratch_date}T10:00:00` : (d.event_date ? `${d.event_date}T10:00:00` : '2026-11-21T17:30:00+05:30')
   // countdown_target feeds directly into JS — strip to safe ISO chars only
   const rawCountdown = d.countdown_target || defaultCountdown
@@ -190,13 +192,15 @@ function applyPlaceholders(templateSlug: string, html: string, f: CustomizationF
   // Photos & Captions
   const photos: string[] = (d.photo_urls && d.photo_urls.length > 0) ? d.photo_urls : (d.couple_photos || [])
   const galleryPhotos: string[] = (d.gallery_photos && d.gallery_photos.length > 0) ? d.gallery_photos : []
+  const ROYAL_NAVY_CAPTIONS = ['Us', 'Forever', 'First Date', 'The Proposal', 'Adventures', 'Pre-Wedding']
   for (let i = 1; i <= 6; i++) {
     const url = escapeHtml(safeUrl(photos[i - 1]) || safeUrl(FALLBACK_PHOTOS[(i - 1) % FALLBACK_PHOTOS.length]) || '')
     const galleryUrl = escapeHtml(safeUrl(galleryPhotos[i - 1]) || safeUrl(FALLBACK_PHOTOS[(i - 1) % FALLBACK_PHOTOS.length]) || '')
     html = html.replace(new RegExp(`\\{\\{COUPLE_PHOTOS_${i}\\}\\}`, 'g'), url)
     html = html.replace(new RegExp(`\\{\\{PHOTO_${i}\\}\\}`, 'g'), url)
     html = html.replace(new RegExp(`\\{\\{GALLERY_PHOTOS_${i}\\}\\}`, 'g'), galleryUrl)
-    html = html.replace(new RegExp(`\\{\\{GALLERY_CAPTION_${i}\\}\\}`, 'g'), escapeHtml(d[`gallery_caption_${i}`] || ''))
+    const fallbackCaption = isRoyalNavyDoor ? ROYAL_NAVY_CAPTIONS[i - 1] : ''
+    html = html.replace(new RegExp(`\\{\\{GALLERY_CAPTION_${i}\\}\\}`, 'g'), escapeHtml(d[`gallery_caption_${i}`] || fallbackCaption))
   }
 
   // Rose Bloom polaroid memory labels

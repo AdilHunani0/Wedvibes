@@ -121,19 +121,24 @@ export default async function TemplateDetailPage({ params }: PageProps) {
     const publicPath = path.join(process.cwd(), 'public', 'templates', `${template.slug}.html`)
     templateHtml = await fs.readFile(publicPath, 'utf8')
     
+    const isBirthdayCard = slug === 'birthday-love-card'
+    const isRoyalDark = slug === 'royal-dark-wedding'
+    const isRoyalNavyDoor = slug === 'royal-navy-door'
+
     templateHtml = templateHtml.replace(/\{\{PERSON1_NAME\}\}/g, 'Groom')
     templateHtml = templateHtml.replace(/\{\{PERSON2_NAME\}\}/g, 'Bride')
-    // Destination Beach additions
-    templateHtml = templateHtml.replace(/\{\{GROOM_NAME\}\}/g, 'Kabir')
-    templateHtml = templateHtml.replace(/\{\{BRIDE_NAME\}\}/g, 'Simran')
-    templateHtml = templateHtml.replace(/\{\{COUPLE_TAGLINE\}\}/g, 'Two souls, one heart')
-    templateHtml = templateHtml.replace(/\{\{WEDDING_DATE\}\}/g, '21 Nov')
+    // Destination Beach & Royal Navy Door additions
+    templateHtml = templateHtml.replace(/\{\{GROOM_NAME\}\}/g, isRoyalNavyDoor ? 'Arjun' : 'Kabir')
+    templateHtml = templateHtml.replace(/\{\{BRIDE_NAME\}\}/g, isRoyalNavyDoor ? 'Priya' : 'Simran')
+    templateHtml = templateHtml.replace(/\{\{COUPLE_TAGLINE\}\}/g, isRoyalNavyDoor ? 'Two families, one celebration — a day of joy' : 'Two souls, one heart')
+    templateHtml = templateHtml.replace(/\{\{WEDDING_DATE\}\}/g, isRoyalNavyDoor ? '15 February 2026' : '21 Nov')
+    templateHtml = templateHtml.replace(/\{\{WEDDING_TIME\}\}/g, '7:00 PM Onwards')
     templateHtml = templateHtml.replace(/\{\{WEDDING_DATE_LABEL\}\}/g, 'Friday through Sunday · Goa')
     templateHtml = templateHtml.replace(/\{\{COUNTDOWN_TARGET\}\}/g, '2026-11-21T17:30:00+05:30')
     templateHtml = templateHtml.replace(/\{\{FOOTER_DATE\}\}/g, '20–22 · November · 2026 · Goa')
 
     // Royal Dark & Crimson Door specific
-    templateHtml = templateHtml.replace(/\{\{COUPLE_INITIALS\}\}/g, 'K&S')
+    templateHtml = templateHtml.replace(/\{\{COUPLE_INITIALS\}\}/g, isRoyalNavyDoor ? 'P&amp;A' : 'K&S')
     templateHtml = templateHtml.replace(/\{\{BRIDE_PARENTS\}\}/g, 'D/o Mr. & Mrs. Singh')
     templateHtml = templateHtml.replace(/\{\{GROOM_PARENTS\}\}/g, 'S/o Mr. & Mrs. Kapoor')
     templateHtml = templateHtml.replace(/\{\{BRIDE_BIO\}\}/g, 'A beautiful soul')
@@ -148,7 +153,7 @@ export default async function TemplateDetailPage({ params }: PageProps) {
     templateHtml = templateHtml.replace(/\{\{STORY_HEADING_3\}\}/g, 'Forever')
     templateHtml = templateHtml.replace(/\{\{STORY_TEXT_3\}\}/g, 'Tying the knot...')
     templateHtml = templateHtml.replace(/\{\{SCRATCH_DATE\}\}/g, '21 — 23 NOVEMBER 2026')
-    templateHtml = templateHtml.replace(/\{\{SCRATCH_LOCATION\}\}/g, 'Friday through Sunday · Udaipur')
+    templateHtml = templateHtml.replace(/\{\{SCRATCH_LOCATION\}\}/g, isRoyalNavyDoor ? 'Mumbai' : 'Friday through Sunday · Udaipur')
     
     // Haldi
     templateHtml = templateHtml.replace(/\{\{HALDI_DATE\}\}/g, '20th November 2026')
@@ -160,9 +165,10 @@ export default async function TemplateDetailPage({ params }: PageProps) {
     // Wedding
     templateHtml = templateHtml.replace(/\{\{WEDDING_CEREMONY_DATE\}\}/g, '21st November 2026')
     templateHtml = templateHtml.replace(/\{\{WEDDING_CEREMONY_TIME\}\}/g, '4:00 PM – Sunset')
-    templateHtml = templateHtml.replace(/\{\{WEDDING_VENUE_NAME\}\}/g, 'Taj Exotica Resort & Spa')
-    templateHtml = templateHtml.replace(/\{\{WEDDING_VENUE_ADDRESS\}\}/g, 'Private Beachfront, Benaulim, Goa')
-    templateHtml = templateHtml.replace(/\{\{WEDDING_MUHURAT_NOTE\}\}/g, 'Pheras at 5:30 PM')
+    templateHtml = templateHtml.replace(/\{\{WEDDING_VENUE_NAME\}\}/g, isRoyalNavyDoor ? 'The Taj Mahal Palace' : 'Taj Exotica Resort & Spa')
+    templateHtml = templateHtml.replace(/\{\{WEDDING_VENUE_ADDRESS\}\}/g, isRoyalNavyDoor ? 'Apollo Bunder, Mumbai' : 'Private Beachfront, Benaulim, Goa')
+    templateHtml = templateHtml.replace(/\{\{WEDDING_MUHURAT_NOTE\}\}/g, isRoyalNavyDoor ? 'Traditional attire is requested' : 'Pheras at 5:30 PM')
+    templateHtml = templateHtml.replace(/\{\{RSVP_NOTE\}\}/g, 'Kindly Respond By 1 February 2026')
 
     // Reception
     templateHtml = templateHtml.replace(/\{\{RECEPTION_DATE\}\}/g, '22nd November 2026')
@@ -178,12 +184,12 @@ export default async function TemplateDetailPage({ params }: PageProps) {
     templateHtml = templateHtml.replace(/\{\{GROOM_MOTHER_NAME\}\}/g, 'Mrs. Shalini Kapoor')
 
     // Gallery Captions
-    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_1\}\}/g, 'Where it began')
-    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_2\}\}/g, 'Sun-kissed')
-    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_3\}\}/g, 'Toes in the sand')
-    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_4\}\}/g, 'Golden hour')
-    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_5\}\}/g, 'Just us, always')
-    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_6\}\}/g, 'Forever begins here')
+    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_1\}\}/g, isRoyalNavyDoor ? 'Us' : 'Where it began')
+    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_2\}\}/g, isRoyalNavyDoor ? 'Forever' : 'Sun-kissed')
+    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_3\}\}/g, isRoyalNavyDoor ? 'First Date' : 'Toes in the sand')
+    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_4\}\}/g, isRoyalNavyDoor ? 'The Proposal' : 'Golden hour')
+    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_5\}\}/g, isRoyalNavyDoor ? 'Adventures' : 'Just us, always')
+    templateHtml = templateHtml.replace(/\{\{GALLERY_CAPTION_6\}\}/g, isRoyalNavyDoor ? 'Pre-Wedding' : 'Forever begins here')
 
     // General replacements
     templateHtml = templateHtml.replace(/\{\{EVENT_DATE\}\}/g, 'Saturday, 12th December 2026')
@@ -200,11 +206,8 @@ export default async function TemplateDetailPage({ params }: PageProps) {
     templateHtml = templateHtml.replace(/\{\{PHOTO_LABEL_3\}\}/g, 'Always ♡')
     templateHtml = templateHtml.replace(/\{\{PHOTO_LABEL_4\}\}/g, 'His Family')
     templateHtml = templateHtml.replace(/\{\{EVENT_TIME_LABEL\}\}/g, 'Muhurat Time')
-    
-    const isBirthdayCard = slug === 'birthday-love-card'
-    const isRoyalDark = slug === 'royal-dark-wedding'
 
-    const fallbackPhotos = (slug === 'our-wedding-story' || isRoyalDark)
+    const fallbackPhotos = (slug === 'our-wedding-story' || isRoyalDark || isRoyalNavyDoor)
       ? [
           '/our-wedding-story-1.jpg',
           '/our-wedding-story-2.jpg',
@@ -281,6 +284,8 @@ export default async function TemplateDetailPage({ params }: PageProps) {
     // (e.g., ADD_MUSIC, countdown_target) which would break JS if left unresolved.
     const previewData: Record<string, string | boolean | string[]> = {
       add_music: true,
+      scratch_location: isRoyalNavyDoor ? 'Mumbai' : 'Friday through Sunday · Udaipur',
+      wedding_venue_address: isRoyalNavyDoor ? 'Apollo Bunder, Mumbai' : 'Private Beachfront, Benaulim, Goa',
       couple_photos_0: fallbackPhotos[0],
       couple_photos_1: fallbackPhotos[1],
       couple_photos_2: fallbackPhotos[2],

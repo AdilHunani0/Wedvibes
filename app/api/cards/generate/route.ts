@@ -53,8 +53,9 @@ export async function POST(req: Request) {
     // even if the rest of the generation times out
     const template = Array.isArray(order.template) ? order.template[0] : order.template
     const customization = Array.isArray(order.customization) ? order.customization[0] : order.customization
-    const p1Slug = generateSlug(customization?.person1_name || 'groom')
-    const p2Slug = generateSlug(customization?.person2_name || 'bride')
+    const rawExtra = (customization?.extra_fields || {}) as Record<string, string>
+    const p1Slug = generateSlug(customization?.person1_name || rawExtra.groom_name || 'groom')
+    const p2Slug = generateSlug(customization?.person2_name || rawExtra.bride_name || 'bride')
     const cardUrl = order.card_url || `${p1Slug}-and-${p2Slug}-${nanoid(6)}`
 
     // Save card_url and set status to 'generating' atomically
@@ -107,7 +108,7 @@ export async function POST(req: Request) {
     html = html.replace(/\{\{FAMILY_GROOM_MOTHER\}\}/g, escapeHtml(customization.family_groom_mother || ''))
     html = html.replace(/\{\{EXTRA_MESSAGE\}\}/g, escapeHtml(customization.extra_message || ''))
 
-    const fallbackPhotos = (template.slug === 'our-wedding-story' || template.slug === 'royal-dark-wedding')
+    const fallbackPhotos = (template.slug === 'our-wedding-story' || template.slug === 'royal-dark-wedding' || template.slug === 'royal-navy-door')
       ? [
         '/our-wedding-story-1.jpg',
         '/our-wedding-story-2.jpg',
@@ -181,9 +182,28 @@ export async function POST(req: Request) {
 
     // Dynamic field replacement from extra_fields
     // Skip groom_name/bride_name — already handled above as PERSON1/PERSON2/GROOM/BRIDE_NAME
+    const resolvedExtraFields: Record<string, unknown> = { ...extraFields }
+    if (template.slug === 'royal-navy-door') {
+      const defaultCaptions = ['Us', 'Forever', 'First Date', 'The Proposal', 'Adventures', 'Pre-Wedding']
+      for (let i = 1; i <= 6; i++) {
+        if (!String(resolvedExtraFields[`gallery_caption_${i}`] || '').trim()) {
+          resolvedExtraFields[`gallery_caption_${i}`] = defaultCaptions[i - 1]
+        }
+      }
+      if (!String(resolvedExtraFields.couple_tagline || '').trim()) {
+        resolvedExtraFields.couple_tagline = 'Two families, one celebration — a day of joy'
+      }
+      if (!String(resolvedExtraFields.wedding_muhurat_note || '').trim()) {
+        resolvedExtraFields.wedding_muhurat_note = 'Traditional attire is requested'
+      }
+      if (!String(resolvedExtraFields.rsvp_note || '').trim()) {
+        resolvedExtraFields.rsvp_note = 'Kindly Confirm Your Presence'
+      }
+    }
+
     const nameAliases = new Set(['groom_name', 'bride_name'])
-    Object.keys(extraFields).forEach((key) => {
-      const value = (extraFields as Record<string, unknown>)[key]
+    Object.keys(resolvedExtraFields).forEach((key) => {
+      const value = resolvedExtraFields[key]
       if (Array.isArray(value)) {
         for (let i = 1; i <= 10; i++) {
           const rawUrl = (value[i - 1] as string) || fallbackPhotos[(i - 1) % fallbackPhotos.length]
@@ -215,12 +235,14 @@ export async function POST(req: Request) {
       }
     })
 
-    // Rose Bloom polaroid memory labels fallbacks
-    html = html.replace(/\{\{PHOTO_LABEL_1\}\}/g, escapeHtml((extraFields as Record<string, string>).photo_label_1 || 'Us ♡'))
-    html = html.replace(/\{\{PHOTO_LABEL_2\}\}/g, escapeHtml((extraFields as Record<string, string>).photo_label_2 || 'Her Family'))
-    html = html.replace(/\{\{PHOTO_LABEL_3\}\}/g, escapeHtml((extraFields as Record<string, string>).photo_label_3 || 'Always ♡'))
-    html = html.replace(/\{\{PHOTO_LABEL_4\}\}/g, escapeHtml((extraFields as Record<string, string>).photo_label_4 || 'His Family'))
-    html = html.replace(/\{\{EVENT_TIME_LABEL\}\}/g, escapeHtml((extraFields as Record<string, string>).event_time_label || 'Muhurat Time'))
+    // Rose Bloom & Royal Navy Door fallbacks for optional labels not present in extraFields
+    const efStrings = resolvedExtraFields as Record<string, string>
+    html = html.replace(/\{\{PHOTO_LABEL_1\}\}/g, escapeHtml(efStrings.photo_label_1 || 'Us ♡'))
+    html = html.replace(/\{\{PHOTO_LABEL_2\}\}/g, escapeHtml(efStrings.photo_label_2 || 'Her Family'))
+    html = html.replace(/\{\{PHOTO_LABEL_3\}\}/g, escapeHtml(efStrings.photo_label_3 || 'Always ♡'))
+    html = html.replace(/\{\{PHOTO_LABEL_4\}\}/g, escapeHtml(efStrings.photo_label_4 || 'His Family'))
+    html = html.replace(/\{\{EVENT_TIME_LABEL\}\}/g, escapeHtml(efStrings.event_time_label || 'Muhurat Time'))
+    html = html.replace(/\{\{RSVP_NOTE\}\}/g, escapeHtml(efStrings.rsvp_note || 'Kindly Confirm Your Presence'))
 
     // 5. Resolve conditional blocks — strip sections whose key fields are empty
     const conditionalData: Record<string, string | string[] | undefined | null> = {}

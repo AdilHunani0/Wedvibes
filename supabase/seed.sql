@@ -88,6 +88,17 @@ INSERT INTO templates (name, slug, category, tier, price, credit_cost, html_file
   '/templates/crimson-door-wedding.html',
   ARRAY['Double door opening', 'Scratch card date reveal', 'Events timeline', 'Story with photo collage', 'Countdown timer'],
   9
+),
+(
+  'Royal Navy Door',
+  'royal-navy-door',
+  'wedding',
+  'premium',
+  49900,
+  3,
+  '/templates/royal-navy-door.html',
+  ARRAY['Royal mandala door opening', 'Single-day wedding showcase', '6-frame polaroid photo wall', 'Google Maps directions', 'Family blessings & RSVP'],
+  10
 );
 
 INSERT INTO credit_plans (name, description, basic_credits, standard_credits, premium_credits, price, discount_percent, sort_order) VALUES

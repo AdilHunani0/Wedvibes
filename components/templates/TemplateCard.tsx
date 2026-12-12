@@ -8,6 +8,7 @@ import type { Template } from '@/lib/types'
 import { MiniCardPreview } from './MiniCardPreview'
 
 const EMOJI_MAP: Record<string, string> = {
+  'royal-navy-door': '✨',
   'rose-bloom-wedding': '🌹',
   'royal-dark-wedding': '👑',
   'destination-beach-wedding': '🌊',
@@ -20,6 +21,7 @@ const EMOJI_MAP: Record<string, string> = {
 }
 
 const BG_MAP: Record<string, string> = {
+  'royal-navy-door': 'from-[#1b2a4a] to-[#0d1526]',
   'rose-bloom-wedding': 'from-rose-100 to-pink-50',
   'royal-dark-wedding': 'from-amber-900 to-stone-900',
   'destination-beach-wedding': 'from-teal-700 to-cyan-900',

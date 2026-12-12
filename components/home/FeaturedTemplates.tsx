@@ -12,6 +12,7 @@ const FEATURED = [
   { slug: 'classic-maroon-wedding', name: 'Classic Maroon', category: 'Wedding', tier: 'premium' as TemplateTier, price: 49900, emoji: '🪔', bg: 'from-rose-900 to-red-950' },
   { slug: 'vintage-story-book-wedding', name: 'Vintage Story Book', category: 'Wedding', tier: 'premium' as TemplateTier, price: 49900, emoji: '📖', bg: 'from-amber-100 to-stone-200' },
   { slug: 'our-wedding-story', name: 'Our Wedding Story', category: 'Wedding', tier: 'premium' as TemplateTier, price: 49900, emoji: '🎞️', bg: 'from-slate-900 to-[#0d1526]' },
+  { slug: 'royal-navy-door', name: 'Royal Navy Door', category: 'Wedding', tier: 'premium' as TemplateTier, price: 49900, emoji: '✨', bg: 'from-[#1b2a4a] to-[#0d1526]' },
 ]
 
 export function FeaturedTemplates() {
