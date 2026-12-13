@@ -216,6 +216,15 @@ export default async function TemplateDetailPage({ params }: PageProps) {
           'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600',
           'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=600',
         ]
+      : slug === 'engagement-navy-story'
+      ? [
+          '/eng-couple-v2.jpg',
+          'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600',
+          'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600',
+          'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600',
+          '/eng-couple-v2.jpg',
+          'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600',
+        ]
       : isBirthdayCard
       ? [
           'https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=600',

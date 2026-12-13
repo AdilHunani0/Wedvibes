@@ -262,8 +262,8 @@ body{
   <!-- HERO -->
   <div class="hero-bg-wrap">
     <div class="hero-bg-photo" id="heroBgPhoto">
-      <!-- HARDCODED: romantic navy couple — always shown as hero background -->
-      <img id="heroPhoto" src="/eng-couple-v2.jpg" alt="Couple" style="width:100%;height:100%;object-fit:cover;display:block;"/>
+      <!-- Hero photo: uses uploaded Slot 1 photo ({{PHOTO_1}}), falls back to default navy couple illustration -->
+      <img id="heroPhoto" src="{{PHOTO_1}}" onerror="this.onerror=null;this.src='/eng-couple-v2.jpg'" alt="Couple" style="width:100%;height:100%;object-fit:cover;display:block;"/>
     </div>
     <div class="hero-bg-overlay"></div>
     <div class="hero-bg-text">
@@ -453,7 +453,7 @@ function animateHeroNames() {
   const n1El = document.getElementById('heroName1')
   const n2El = document.getElementById('heroName2')
 
-  // hero image is hardcoded in HTML — no dynamic setup needed
+  // hero image uses {{PHOTO_1}} with /eng-couple-v2.jpg fallback
 
   ;[PERSON1, PERSON2].forEach((name, ni) => {
     const el = ni === 0 ? n1El : n2El

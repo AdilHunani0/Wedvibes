@@ -46,12 +46,16 @@ export function MiniCardPreview({
         let h = html;
         // Generic fallbacks for placeholders so assets don't 404
         const isRoyalNavyDoor = htmlFilePath.includes('royal-navy-door');
+        const isEngagementNavy = htmlFilePath.includes('engagement-navy-story');
         const genericImg = 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600';
         if (isRoyalNavyDoor) {
           h = h.replace(/\{\{COUPLE_PHOTOS_1\}\}/g, '/our-wedding-story-1.jpg');
           h = h.replace(/\{\{COUPLE_PHOTOS_2\}\}/g, '/our-wedding-story-2.jpg');
           h = h.replace(/\{\{GALLERY_PHOTOS_1\}\}/g, '/our-wedding-story-1.jpg');
           h = h.replace(/\{\{GALLERY_PHOTOS_2\}\}/g, '/our-wedding-story-2.jpg');
+        }
+        if (isEngagementNavy) {
+          h = h.replace(/\{\{PHOTO_1\}\}/g, '/eng-couple-v2.jpg');
         }
         h = h.replace(/\{\{COUPLE_PHOTOS_\d+\}\}/g, genericImg);
         h = h.replace(/\{\{GALLERY_PHOTOS_\d+\}\}/g, genericImg);

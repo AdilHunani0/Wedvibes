@@ -119,7 +119,7 @@ export async function POST(req: Request) {
       ]
       : template.slug === 'engagement-navy-story'
         ? [
-          '/eng-cartoon.jpg',        // PHOTO_1 — unused (envelope hardcoded), kept as slot
+          '/eng-couple-v2.jpg',      // PHOTO_1 — hero background fallback
           'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600', // PHOTO_2
           'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600', // PHOTO_3
           'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600', // PHOTO_4

@@ -544,7 +544,7 @@ export const engagementNavyStorySchema: TemplateFormConfig = {
       description: 'Share your love story and memorable photos.',
       fields: [
         { name: 'extra_message', label: 'Our Story 💌', type: 'textarea', placeholder: 'Write a short message about your love story…', rows: 4 },
-        { name: 'photo_urls', label: 'Photos (up to 4) 📸', type: 'photo', maxPhotos: 4 },
+        { name: 'photo_urls', label: 'Photos (up to 4 — Slot 1 is Main Hero Photo) 📸', type: 'photo', maxPhotos: 4 },
       ],
     },
   ],

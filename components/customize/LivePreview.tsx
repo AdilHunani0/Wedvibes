@@ -33,6 +33,7 @@ function applyPlaceholders(templateSlug: string, html: string, f: CustomizationF
   const isBirthdayCard = templateSlug === 'birthday-love-card'
   const isRoyalDark = templateSlug === 'royal-dark-wedding'
   const isRoyalNavyDoor = templateSlug === 'royal-navy-door'
+  const isEngagementNavy = templateSlug === 'engagement-navy-story'
 
   const FALLBACK_PHOTOS = (templateSlug === 'our-wedding-story' || isRoyalDark || isRoyalNavyDoor)
     ? [
@@ -42,6 +43,15 @@ function applyPlaceholders(templateSlug: string, html: string, f: CustomizationF
         'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600',
         'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600',
         'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=600',
+      ]
+    : isEngagementNavy
+    ? [
+        '/eng-couple-v2.jpg',
+        'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600',
+        'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600',
+        'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600',
+        '/eng-couple-v2.jpg',
+        'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=600',
       ]
     : isBirthdayCard
     ? [
