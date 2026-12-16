@@ -3,6 +3,12 @@
 import { useEffect, useState } from 'react'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { escapeHtml, safeUrl } from '@/lib/xss'
+import {
+  computeEventVisibility,
+  applyEventMetadata,
+  resolveConditionals,
+  type ResolvedEventTextValues,
+} from '@/lib/template-utils'
 import type { CustomizationFormData } from '@/lib/types'
 
 interface LivePreviewProps {
@@ -77,10 +83,18 @@ function applyPlaceholders(templateSlug: string, html: string, f: CustomizationF
   html = html.replace(/\{\{PERSON1_NAME\}\}/g, escapeHtml(groom))
   html = html.replace(/\{\{PERSON2_NAME\}\}/g, escapeHtml(bride))
 
+  // Event visibility & sample fallback decision for multi-event templates
+  const eventState = computeEventVisibility(templateSlug, d, { fallbackAllIfNoneEntered: true })
+  const useEventFallbacks = !eventState.isMultiEvent || eventState.useSampleFallbacks
+
   // Dates
   const fallbackDate = 'Saturday, 12 December 2026'
   const wDate = formatDate(d.event_date || d.wedding_date || d.end_date, fallbackDate)
-  html = html.replace(/\{\{WEDDING_DATE\}\}/g, wDate)
+  const weddingDateVal =
+    eventState.isMultiEvent && !eventState.usesCeremonyPrefix && !useEventFallbacks
+      ? (d.wedding_date ? formatDate(d.wedding_date, '') : '')
+      : wDate
+  html = html.replace(/\{\{WEDDING_DATE\}\}/g, weddingDateVal)
   html = html.replace(/\{\{EVENT_DATE\}\}/g, wDate)
   try {
     const dayLabel = (d.event_date || d.wedding_date || d.end_date) 
@@ -89,43 +103,90 @@ function applyPlaceholders(templateSlug: string, html: string, f: CustomizationF
     html = html.replace(/\{\{WEDDING_DATE_LABEL\}\}/g, dayLabel)
   } catch { html = html.replace(/\{\{WEDDING_DATE_LABEL\}\}/g, 'Saturday') }
   html = html.replace(/\{\{END_DATE\}\}/g, formatDate(d.end_date, wDate))
-  html = html.replace(/\{\{WEDDING_CEREMONY_DATE\}\}/g, formatDate(d.wedding_ceremony_date || d.event_date, wDate))
-  html = html.replace(/\{\{HALDI_DATE\}\}/g, formatDate(d.haldi_date, wDate))
-  html = html.replace(/\{\{RECEPTION_DATE\}\}/g, formatDate(d.reception_date, wDate))
-  html = html.replace(/\{\{NIKKAH_DATE\}\}/g, formatDate(d.nikkah_date || d.event_date, wDate))
-  html = html.replace(/\{\{WALIMA_DATE\}\}/g, formatDate(d.walima_date, wDate))
+
+  const weddingCeremonyDateVal = useEventFallbacks
+    ? formatDate(d.wedding_ceremony_date || d.event_date, wDate)
+    : (d.wedding_ceremony_date ? formatDate(d.wedding_ceremony_date, '') : '')
+  const haldiDateVal = useEventFallbacks
+    ? formatDate(d.haldi_date, wDate)
+    : (d.haldi_date ? formatDate(d.haldi_date, '') : '')
+  const receptionDateVal = useEventFallbacks
+    ? formatDate(d.reception_date, wDate)
+    : (d.reception_date ? formatDate(d.reception_date, '') : '')
+  const nikkahDateVal = useEventFallbacks
+    ? formatDate(d.nikkah_date || d.event_date, wDate)
+    : (d.nikkah_date ? formatDate(d.nikkah_date, '') : '')
+  const walimaDateVal = useEventFallbacks
+    ? formatDate(d.walima_date, wDate)
+    : (d.walima_date ? formatDate(d.walima_date, '') : '')
+
+  html = html.replace(/\{\{WEDDING_CEREMONY_DATE\}\}/g, weddingCeremonyDateVal)
+  html = html.replace(/\{\{HALDI_DATE\}\}/g, haldiDateVal)
+  html = html.replace(/\{\{RECEPTION_DATE\}\}/g, receptionDateVal)
+  html = html.replace(/\{\{NIKKAH_DATE\}\}/g, nikkahDateVal)
+  html = html.replace(/\{\{WALIMA_DATE\}\}/g, walimaDateVal)
 
   // Times
-  html = html.replace(/\{\{WEDDING_TIME\}\}/g, escapeHtml(wTime))
+  const weddingTimeVal =
+    eventState.isMultiEvent && !eventState.usesCeremonyPrefix && !useEventFallbacks
+      ? (d.wedding_time || '')
+      : wTime
+  const weddingCeremonyTimeVal = useEventFallbacks
+    ? (d.wedding_ceremony_time || wTime)
+    : (d.wedding_ceremony_time || '')
+  const haldiTimeVal = useEventFallbacks ? (d.haldi_time || '10:00 AM') : (d.haldi_time || '')
+  const receptionTimeVal = useEventFallbacks ? (d.reception_time || '7:00 PM') : (d.reception_time || '')
+  const nikkahTimeVal = useEventFallbacks ? (d.nikkah_time || wTime) : (d.nikkah_time || '')
+  const walimaTimeVal = useEventFallbacks ? (d.walima_time || '7:00 PM') : (d.walima_time || '')
+
+  html = html.replace(/\{\{WEDDING_TIME\}\}/g, escapeHtml(weddingTimeVal))
   html = html.replace(/\{\{EVENT_TIME\}\}/g, escapeHtml(wTime))
   html = html.replace(/\{\{EVENT_TIME_LABEL\}\}/g, escapeHtml(d.event_time_label || 'Muhurat Time'))
-  html = html.replace(/\{\{WEDDING_CEREMONY_TIME\}\}/g, escapeHtml(d.wedding_ceremony_time || wTime))
-  html = html.replace(/\{\{HALDI_TIME\}\}/g, escapeHtml(d.haldi_time || '10:00 AM'))
-  html = html.replace(/\{\{RECEPTION_TIME\}\}/g, escapeHtml(d.reception_time || '7:00 PM'))
-  html = html.replace(/\{\{NIKKAH_TIME\}\}/g, escapeHtml(d.nikkah_time || wTime))
-  html = html.replace(/\{\{WALIMA_TIME\}\}/g, escapeHtml(d.walima_time || '7:00 PM'))
+  html = html.replace(/\{\{WEDDING_CEREMONY_TIME\}\}/g, escapeHtml(weddingCeremonyTimeVal))
+  html = html.replace(/\{\{HALDI_TIME\}\}/g, escapeHtml(haldiTimeVal))
+  html = html.replace(/\{\{RECEPTION_TIME\}\}/g, escapeHtml(receptionTimeVal))
+  html = html.replace(/\{\{NIKKAH_TIME\}\}/g, escapeHtml(nikkahTimeVal))
+  html = html.replace(/\{\{WALIMA_TIME\}\}/g, escapeHtml(walimaTimeVal))
 
   // Venues
+  const weddingVenueNameVal = useEventFallbacks ? (d.wedding_venue_name || venue) : (d.wedding_venue_name || '')
+  const weddingVenueAddrVal = useEventFallbacks ? (d.wedding_venue_address || addr) : (d.wedding_venue_address || '')
+  const haldiVenueNameVal = useEventFallbacks ? (d.haldi_venue_name || venue) : (d.haldi_venue_name || '')
+  const haldiVenueAddrVal = useEventFallbacks ? (d.haldi_venue_address || addr) : (d.haldi_venue_address || '')
+  const receptionVenueNameVal = useEventFallbacks ? (d.reception_venue_name || venue) : (d.reception_venue_name || '')
+  const receptionVenueAddrVal = useEventFallbacks ? (d.reception_venue_address || addr) : (d.reception_venue_address || '')
+  const nikkahVenueNameVal = useEventFallbacks ? (d.nikkah_venue_name || venue) : (d.nikkah_venue_name || '')
+  const nikkahVenueAddrVal = useEventFallbacks ? (d.nikkah_venue_address || addr) : (d.nikkah_venue_address || '')
+  const walimaVenueNameVal = useEventFallbacks ? (d.walima_venue_name || venue) : (d.walima_venue_name || '')
+
   html = html.replace(/\{\{VENUE_NAME\}\}/g, escapeHtml(venue))
   html = html.replace(/\{\{VENUE_ADDRESS\}\}/g, escapeHtml(addr))
-  html = html.replace(/\{\{WEDDING_VENUE_NAME\}\}/g, escapeHtml(d.wedding_venue_name || venue))
-  html = html.replace(/\{\{WEDDING_VENUE_ADDRESS\}\}/g, escapeHtml(d.wedding_venue_address || addr))
-  html = html.replace(/\{\{HALDI_VENUE_NAME\}\}/g, escapeHtml(d.haldi_venue_name || venue))
-  html = html.replace(/\{\{HALDI_VENUE_ADDRESS\}\}/g, escapeHtml(d.haldi_venue_address || addr))
-  html = html.replace(/\{\{RECEPTION_VENUE_NAME\}\}/g, escapeHtml(d.reception_venue_name || venue))
-  html = html.replace(/\{\{RECEPTION_VENUE_ADDRESS\}\}/g, escapeHtml(d.reception_venue_address || addr))
-  html = html.replace(/\{\{NIKKAH_VENUE_NAME\}\}/g, escapeHtml(d.nikkah_venue_name || venue))
-  html = html.replace(/\{\{NIKKAH_VENUE_ADDRESS\}\}/g, escapeHtml(d.nikkah_venue_address || addr))
-  html = html.replace(/\{\{WALIMA_VENUE_NAME\}\}/g, escapeHtml(d.walima_venue_name || venue))
+  html = html.replace(/\{\{WEDDING_VENUE_NAME\}\}/g, escapeHtml(weddingVenueNameVal))
+  html = html.replace(/\{\{WEDDING_VENUE_ADDRESS\}\}/g, escapeHtml(weddingVenueAddrVal))
+  html = html.replace(/\{\{HALDI_VENUE_NAME\}\}/g, escapeHtml(haldiVenueNameVal))
+  html = html.replace(/\{\{HALDI_VENUE_ADDRESS\}\}/g, escapeHtml(haldiVenueAddrVal))
+  html = html.replace(/\{\{RECEPTION_VENUE_NAME\}\}/g, escapeHtml(receptionVenueNameVal))
+  html = html.replace(/\{\{RECEPTION_VENUE_ADDRESS\}\}/g, escapeHtml(receptionVenueAddrVal))
+  html = html.replace(/\{\{NIKKAH_VENUE_NAME\}\}/g, escapeHtml(nikkahVenueNameVal))
+  html = html.replace(/\{\{NIKKAH_VENUE_ADDRESS\}\}/g, escapeHtml(nikkahVenueAddrVal))
+  html = html.replace(/\{\{WALIMA_VENUE_NAME\}\}/g, escapeHtml(walimaVenueNameVal))
 
   // Extra / misc
+  const muhuratNoteVal = useEventFallbacks
+    ? (d.wedding_muhurat_note || (isRoyalNavyDoor ? 'Traditional attire is requested' : ''))
+    : (d.wedding_muhurat_note || '')
+  const haldiDressCodeVal = useEventFallbacks ? (d.haldi_dress_code || 'Yellow / Pastels') : (d.haldi_dress_code || '')
+  const receptionNoteVal = d.reception_note || ''
+  const nikkahNoteVal = d.nikkah_note || ''
+  const walimaNoteVal = d.walima_note || ''
+
   html = html.replace(/\{\{EXTRA_MESSAGE\}\}/g, escapeHtml(msg))
   html = html.replace(/\{\{COUPLE_TAGLINE\}\}/g, escapeHtml(d.couple_tagline || msg))
-  html = html.replace(/\{\{WEDDING_MUHURAT_NOTE\}\}/g, escapeHtml(d.wedding_muhurat_note || (isRoyalNavyDoor ? 'Traditional attire is requested' : '')))
-  html = html.replace(/\{\{HALDI_DRESS_CODE\}\}/g, escapeHtml(d.haldi_dress_code || 'Yellow / Pastels'))
-  html = html.replace(/\{\{RECEPTION_NOTE\}\}/g, escapeHtml(d.reception_note || ''))
-  html = html.replace(/\{\{NIKKAH_NOTE\}\}/g, escapeHtml(d.nikkah_note || ''))
-  html = html.replace(/\{\{WALIMA_NOTE\}\}/g, escapeHtml(d.walima_note || ''))
+  html = html.replace(/\{\{WEDDING_MUHURAT_NOTE\}\}/g, escapeHtml(muhuratNoteVal))
+  html = html.replace(/\{\{HALDI_DRESS_CODE\}\}/g, escapeHtml(haldiDressCodeVal))
+  html = html.replace(/\{\{RECEPTION_NOTE\}\}/g, escapeHtml(receptionNoteVal))
+  html = html.replace(/\{\{NIKKAH_NOTE\}\}/g, escapeHtml(nikkahNoteVal))
+  html = html.replace(/\{\{WALIMA_NOTE\}\}/g, escapeHtml(walimaNoteVal))
   html = html.replace(/\{\{RSVP_NOTE\}\}/g, escapeHtml(d.rsvp_note || 'Kindly Respond By 1 February 2026'))
   html = html.replace(/\{\{MUSIC_URL\}\}/g, escapeHtml(safeUrl(d.music_url) || ''))
   
@@ -224,38 +285,39 @@ function applyPlaceholders(templateSlug: string, html: string, f: CustomizationF
   html = html.replace(/\{\{BRIDE_FAMILY_PHOTO_1\}\}/g, brideFamilyPhoto)
   html = html.replace(/\{\{GROOM_FAMILY_PHOTO_1\}\}/g, groomFamilyPhoto)
 
-  // Resolve {{#if FIELD}}...{{else}}...{{/if}} blocks based on actual field values.
-  // Handles both plain keys (e.g. add_music) and indexed array keys (e.g. couple_photos_0,
-  // gallery_photos_2) by looking up the parent array when the direct key is not found.
-  html = html.replace(/\{\{#if ([^}]+)\}\}([\s\S]*?)\{\{\/if\}\}/g, (_match, key: string, content: string) => {
-    const fieldKey = key.trim().toLowerCase()
-    let fieldValue = d[fieldKey]
-
-    // If no direct match, try to resolve indexed array keys like "couple_photos_0"
-    if (fieldValue === undefined || fieldValue === null) {
-      const lastUnder = fieldKey.lastIndexOf('_')
-      if (lastUnder > 0) {
-        const parentKey = fieldKey.slice(0, lastUnder)
-        const idx = parseInt(fieldKey.slice(lastUnder + 1), 10)
-        const parentArr = d[parentKey]
-        if (Array.isArray(parentArr) && !isNaN(idx)) {
-          fieldValue = parentArr[idx] ?? undefined
-        }
-      }
-    }
-
-    const isTruthy = Array.isArray(fieldValue)
-      ? fieldValue.length > 0
-      : typeof fieldValue === 'boolean'
-        ? fieldValue
-        : !!(fieldValue && String(fieldValue).trim())
-    const elseIdx = content.indexOf('{{else}}')
-    if (isTruthy) {
-      return elseIdx >= 0 ? content.slice(0, elseIdx) : content
-    } else {
-      return elseIdx >= 0 ? content.slice(elseIdx + 8) : ''
-    }
-  })
+  // Apply dynamic event metadata & conditional flags, then resolve {{#if}} blocks
+  const conditionalData: Record<string, string | string[] | boolean | undefined | null> = { ...d }
+  const resolvedEventValues: ResolvedEventTextValues = {
+    haldi_date: haldiDateVal,
+    haldi_time: haldiTimeVal,
+    haldi_venue_name: haldiVenueNameVal,
+    haldi_venue_address: haldiVenueAddrVal,
+    haldi_dress_code: haldiDressCodeVal,
+    wedding_date_display: eventState.usesCeremonyPrefix ? weddingCeremonyDateVal : weddingDateVal,
+    wedding_time_display: eventState.usesCeremonyPrefix ? weddingCeremonyTimeVal : weddingTimeVal,
+    wedding_venue_name: weddingVenueNameVal,
+    wedding_venue_address: weddingVenueAddrVal,
+    wedding_muhurat_note: muhuratNoteVal,
+    reception_date: receptionDateVal,
+    reception_time: receptionTimeVal,
+    reception_venue_name: receptionVenueNameVal,
+    reception_venue_address: receptionVenueAddrVal,
+    reception_note: receptionNoteVal,
+    nikkah_date: nikkahDateVal,
+    nikkah_time: nikkahTimeVal,
+    nikkah_venue_name: nikkahVenueNameVal,
+    nikkah_venue_address: nikkahVenueAddrVal,
+    nikkah_note: nikkahNoteVal,
+    walima_date: walimaDateVal,
+    walima_time: walimaTimeVal,
+    walima_venue_name: walimaVenueNameVal,
+    walima_note: walimaNoteVal,
+  }
+  html = applyEventMetadata(html, eventState, resolvedEventValues, conditionalData)
+  if (!eventState.usesCeremonyPrefix && eventState.isMultiEvent && !useEventFallbacks) {
+    conditionalData['wedding_date'] = weddingDateVal
+  }
+  html = resolveConditionals(html, conditionalData)
 
   // Strip any remaining raw {{PLACEHOLDER}} tokens
   html = html.replace(/\{\{[^}]+\}\}/g, '')

@@ -1,5 +1,11 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import {
+  resolveConditionals,
+  computeEventVisibility,
+  applyEventMetadata,
+  type ResolvedEventTextValues,
+} from '@/lib/template-utils';
 
 // Global in-memory cache to prevent re-fetching and re-parsing template HTML files
 const previewHtmlCache = new Map<string, string>();
@@ -96,7 +102,23 @@ export function MiniCardPreview({
         h = h.replace(/\{\{WEDDING_MUHURAT_NOTE\}\}/g, 'Traditional attire is requested');
         h = h.replace(/\{\{RSVP_NOTE\}\}/g, 'Kindly Respond By 1 February 2026');
         h = h.replace(/\{\{HALDI_DATE\}\}/g, '20th Nov 2026');
+        h = h.replace(/\{\{HALDI_TIME\}\}/g, '10:00 AM');
+        h = h.replace(/\{\{HALDI_VENUE_NAME\}\}/g, 'Grand Palace Hall');
+        h = h.replace(/\{\{HALDI_DRESS_CODE\}\}/g, 'Yellow / Pastels');
         h = h.replace(/\{\{RECEPTION_DATE\}\}/g, '22nd Nov 2026');
+        h = h.replace(/\{\{RECEPTION_TIME\}\}/g, '7:30 PM Onwards');
+        h = h.replace(/\{\{RECEPTION_VENUE_NAME\}\}/g, 'Grand Palace Hall');
+        h = h.replace(/\{\{RECEPTION_NOTE\}\}/g, 'Dinner & celebrations');
+        h = h.replace(/\{\{NIKKAH_DATE\}\}/g, '14th Mar 2026');
+        h = h.replace(/\{\{NIKKAH_TIME\}\}/g, 'After Asr Prayer');
+        h = h.replace(/\{\{NIKKAH_VENUE_NAME\}\}/g, 'Masjid Al-Falah');
+        h = h.replace(/\{\{NIKKAH_VENUE_ADDRESS\}\}/g, '221 Crescent Ave');
+        h = h.replace(/\{\{WALIMA_DATE\}\}/g, '15th Mar 2026');
+        h = h.replace(/\{\{WALIMA_TIME\}\}/g, '7:00 PM Onwards');
+        h = h.replace(/\{\{WALIMA_VENUE_NAME\}\}/g, 'Al-Noor Banquet Hall');
+        h = h.replace(/\{\{WALIMA_NOTE\}\}/g, 'Dinner & celebration');
+        h = h.replace(/\{\{WEDDING_CEREMONY_DATE\}\}/g, '21st Nov 2026');
+        h = h.replace(/\{\{WEDDING_CEREMONY_TIME\}\}/g, '7:00 PM Onwards');
         h = h.replace(/\{\{EVENT_DATE\}\}/g, '21st Nov 2026');
         h = h.replace(/\{\{EVENT_TIME\}\}/g, '11:00 AM');
         h = h.replace(/\{\{VENUE_NAME\}\}/g, 'Grand Palace Hall');
@@ -112,9 +134,44 @@ export function MiniCardPreview({
         h = h.replace(/\{\{PHOTO_LABEL_4\}\}/g, 'His Family');
         h = h.replace(/\{\{EVENT_TIME_LABEL\}\}/g, 'Muhurat Time');
         
-        // Unwrap location/address conditionals in preview, strip remaining logic blocks and placeholders
-        h = h.replace(/\{\{#if (?:SCRATCH_LOCATION|WEDDING_VENUE_ADDRESS)\}\}([\s\S]*?)\{\{\/if\}\}/g, '$1');
-        h = h.replace(/\{\{#if [^}]+\}\}([\s\S]*?)\{\{\/if\}\}/g, '');
+        // Resolve event visibility & conditionals in mini preview
+        const slugMatch = htmlFilePath.match(/\/templates\/([^/]+)\.html$/);
+        const templateSlug = slugMatch ? slugMatch[1] : '';
+        const miniEventState = computeEventVisibility(templateSlug, {}, { fallbackAllIfNoneEntered: true });
+        const miniEventValues: ResolvedEventTextValues = {
+          haldi_date: '20th Nov 2026',
+          haldi_time: '10:00 AM',
+          haldi_venue_name: 'Grand Palace Hall',
+          haldi_venue_address: '',
+          haldi_dress_code: 'Yellow / Pastels',
+          wedding_date_display: isRoyalNavyDoor ? '15 February 2026' : '21st Nov 2026',
+          wedding_time_display: '7:00 PM Onwards',
+          wedding_venue_name: 'The Taj Mahal Palace',
+          wedding_venue_address: 'Apollo Bunder, Mumbai',
+          wedding_muhurat_note: 'Traditional attire is requested',
+          reception_date: '22nd Nov 2026',
+          reception_time: '7:30 PM Onwards',
+          reception_venue_name: 'Grand Palace Hall',
+          reception_venue_address: '',
+          reception_note: 'Dinner & celebrations',
+          nikkah_date: '14th Mar 2026',
+          nikkah_time: 'After Asr Prayer',
+          nikkah_venue_name: 'Masjid Al-Falah',
+          nikkah_venue_address: '221 Crescent Ave',
+          nikkah_note: '',
+          walima_date: '15th Mar 2026',
+          walima_time: '7:00 PM Onwards',
+          walima_venue_name: 'Al-Noor Banquet Hall',
+          walima_note: 'Dinner & celebration',
+        };
+        const miniCondData: Record<string, string | boolean | string[]> = {
+          scratch_location: isRoyalNavyDoor ? 'Mumbai' : 'Udaipur',
+          wedding_venue_address: 'Apollo Bunder, Mumbai',
+          wedding_date: isRoyalNavyDoor ? '15 February 2026' : '21st Nov 2026',
+          scratch_date: '21 — 23 NOVEMBER 2026',
+        };
+        h = applyEventMetadata(h, miniEventState, miniEventValues, miniCondData);
+        h = resolveConditionals(h, miniCondData);
         h = h.replace(/\{\{[^}]+\}\}/g, '');
 
         // Auto open doors in mini preview so animated interior & video are visible

@@ -70,6 +70,7 @@ export const royalDarkWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 1 — Haldi Ceremony',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'haldi_date', label: 'Haldi Date 📅', type: 'date' },
         { name: 'haldi_time', label: 'Haldi Time ⏰', type: 'text', placeholder: 'e.g. 11:00 AM - 2:00 PM' },
@@ -80,6 +81,7 @@ export const royalDarkWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 2 — Wedding',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'wedding_ceremony_date', label: 'Ceremony Date 📅', type: 'date' },
         { name: 'wedding_ceremony_time', label: 'Ceremony Time ⏰', type: 'text' },
@@ -90,6 +92,7 @@ export const royalDarkWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 3 — Reception',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'reception_date', label: 'Reception Date 📅', type: 'date' },
         { name: 'reception_time', label: 'Reception Time ⏰', type: 'text' },
@@ -152,6 +155,7 @@ export const destinationBeachWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 1 — Haldi',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'haldi_date', label: 'Haldi Date 📅', type: 'date' },
         { name: 'haldi_time', label: 'Haldi Time ⏰', type: 'text', placeholder: 'e.g. 10:00 AM – 1:00 PM' },
@@ -162,6 +166,7 @@ export const destinationBeachWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 2 — Wedding',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'wedding_ceremony_date', label: 'Ceremony Date 📅', type: 'date' },
         { name: 'wedding_ceremony_time', label: 'Ceremony Time ⏰', type: 'text', placeholder: 'e.g. 5:30 PM – 7:00 PM' },
@@ -172,6 +177,7 @@ export const destinationBeachWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 3 — Reception',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'reception_date', label: 'Reception Date 📅', type: 'date' },
         { name: 'reception_time', label: 'Reception Time ⏰', type: 'text' },
@@ -232,6 +238,7 @@ export const vintageStoryBookSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 1 — Haldi',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'haldi_date', label: 'Haldi Date 📅', type: 'date' },
         { name: 'haldi_time', label: 'Haldi Time ⏰', type: 'text', placeholder: 'e.g. 10:00 AM' },
@@ -241,6 +248,7 @@ export const vintageStoryBookSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 2 — Wedding',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'wedding_ceremony_date', label: 'Ceremony Date 📅', type: 'date' },
         { name: 'wedding_ceremony_time', label: 'Ceremony Time ⏰', type: 'text', placeholder: 'e.g. 5:00 PM' },
@@ -250,6 +258,7 @@ export const vintageStoryBookSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 3 — Reception',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'reception_date', label: 'Reception Date 📅', type: 'date' },
         { name: 'reception_time', label: 'Reception Time ⏰', type: 'text', placeholder: 'e.g. 8:00 PM' },
@@ -311,7 +320,7 @@ export const emeraldNikkahWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Functions — Tickets',
-      description: 'Details for Haldi, Nikkah and Walima.',
+      description: 'All events are optional — fill only the functions (Haldi, Nikkah, Walima) you want on your card.',
       fields: [
         { name: 'haldi_date', label: 'Haldi Date 📅', type: 'date', required: false },
         { name: 'haldi_time', label: 'Haldi Time ⏰', type: 'text', placeholder: 'e.g. 10:00 AM – 1:00 PM' },
@@ -384,6 +393,7 @@ export const classicMaroonWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 1 — Haldi',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'haldi_date', label: 'Haldi Date 📅', type: 'date', required: false },
         { name: 'haldi_time', label: 'Haldi Time ⏰', type: 'text', placeholder: 'e.g. 10:00 AM – 1:00 PM' },
@@ -393,8 +403,9 @@ export const classicMaroonWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 2 — Wedding',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
-        { name: 'wedding_date', label: 'Ceremony Date 📅', type: 'date', required: true },
+        { name: 'wedding_date', label: 'Ceremony Date 📅', type: 'date', required: false },
         { name: 'wedding_time', label: 'Ceremony Time ⏰', type: 'text', placeholder: 'e.g. 4:00 PM Onwards' },
         { name: 'wedding_venue_name', label: 'Ceremony Venue Name 🏰', type: 'text' },
         { name: 'wedding_venue_address', label: 'Ceremony Venue Address 📍', type: 'textarea', rows: 2 },
@@ -402,6 +413,7 @@ export const classicMaroonWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 3 — Reception',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'reception_date', label: 'Reception Date 📅', type: 'date', required: false },
         { name: 'reception_time', label: 'Reception Time ⏰', type: 'text', placeholder: 'e.g. 7:00 PM Onwards' },
@@ -462,6 +474,7 @@ export const ourWeddingStorySchema: TemplateFormConfig = {
     },
     {
       title: 'Function 1 — Haldi',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'haldi_date', label: 'Haldi Date 📅', type: 'date' },
         { name: 'haldi_time', label: 'Haldi Time ⏰', type: 'text', placeholder: 'e.g. 10:00 AM – 1:00 PM' },
@@ -472,6 +485,7 @@ export const ourWeddingStorySchema: TemplateFormConfig = {
     },
     {
       title: 'Function 2 — Wedding',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'wedding_date', label: 'Ceremony Date 📅', type: 'date' },
         { name: 'wedding_time', label: 'Ceremony Time ⏰', type: 'text', placeholder: 'e.g. 11:00 AM – 1:30 PM' },
@@ -482,6 +496,7 @@ export const ourWeddingStorySchema: TemplateFormConfig = {
     },
     {
       title: 'Function 3 — Reception',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'reception_date', label: 'Reception Date 📅', type: 'date' },
         { name: 'reception_time', label: 'Reception Time ⏰', type: 'text', placeholder: 'e.g. 7:00 PM Onwards' },
@@ -638,6 +653,7 @@ export const crimsonDoorWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 1 — Haldi',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'haldi_date', label: 'Haldi Date 📅', type: 'date' },
         { name: 'haldi_time', label: 'Haldi Time ⏰', type: 'text', placeholder: 'e.g. 10:00 AM' },
@@ -648,8 +664,9 @@ export const crimsonDoorWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 2 — Wedding',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
-        { name: 'wedding_date', label: 'Ceremony Date 📅', type: 'date', required: true },
+        { name: 'wedding_date', label: 'Ceremony Date 📅', type: 'date', required: false },
         { name: 'wedding_time', label: 'Ceremony Time ⏰', type: 'text', placeholder: 'e.g. 5:00 PM' },
         { name: 'wedding_venue_name', label: 'Ceremony Venue Name 🏰', type: 'text' },
         { name: 'wedding_venue_address', label: 'Ceremony Venue Address 📍', type: 'textarea', rows: 2 },
@@ -658,6 +675,7 @@ export const crimsonDoorWeddingSchema: TemplateFormConfig = {
     },
     {
       title: 'Function 3 — Reception',
+      description: 'Optional — leave blank if you do not have this event; only filled events appear on your card.',
       fields: [
         { name: 'reception_date', label: 'Reception Date 📅', type: 'date' },
         { name: 'reception_time', label: 'Reception Time ⏰', type: 'text', placeholder: 'e.g. 8:00 PM' },
@@ -832,7 +850,7 @@ export function generateInitialData(schema: TemplateFormConfig): Record<string, 
     extra_message: '',
     photo_urls: [],
   }
-  
+
   schema.steps.forEach(step => {
     step.fields.forEach(field => {
       if (field.type === 'photo') {
@@ -846,6 +864,6 @@ export function generateInitialData(schema: TemplateFormConfig): Record<string, 
       }
     })
   })
-  
+
   return data
 }

@@ -6,6 +6,12 @@ import { Badge } from '@/components/ui/Badge'
 import { TIER_LABELS, PRICING_FEATURES } from '@/lib/constants'
 import { TemplatePreviewIframe } from '@/components/templates/TemplatePreviewIframe'
 import { MetaViewContent } from '@/components/analytics/MetaViewContent'
+import {
+  resolveConditionals,
+  computeEventVisibility,
+  applyEventMetadata,
+  type ResolvedEventTextValues,
+} from '@/lib/template-utils'
 import fs from 'fs/promises'
 import path from 'path'
 import { cache } from 'react'
@@ -20,53 +26,6 @@ const getTemplate = cache(async (slug: string) => {
     .single()
   return template
 })
-
-/**
- * Resolves {{#if KEY}}...{{else}}...{{/if}} and {{#if KEY}}...{{/if}} blocks
- * in the template HTML for the preview page.
- */
-function resolveConditionalsWithElse(
-  html: string,
-  data: Record<string, string | boolean | string[]>
-): string {
-  function hasValue(key: string): boolean {
-    const value = data[key.toLowerCase()] ?? data[key]
-    return (
-      value !== undefined &&
-      value !== null &&
-      value !== false &&
-      value !== 'false' &&
-      (Array.isArray(value) ? value.length > 0 : String(value).trim() !== '')
-    )
-  }
-
-  let previous = ''
-  let current = html
-  let safety = 0
-
-  while (current !== previous && safety < 30) {
-    previous = current
-
-    // IMPORTANT: Process no-else blocks FIRST.
-    // The {{else}} regex is greedy across block boundaries when a {{#if}} has
-    // no {{else}} of its own (e.g. ADD_MUSIC) but later blocks do. Running
-    // no-else first removes those outer wrappers so they don't interfere.
-    current = current.replace(
-      /\{\{#if ([A-Za-z0-9_]+)\}\}((?:(?!\{\{#if|\{\{\/if\}\}|\{\{else\}\})[\s\S])*?)\{\{\/if\}\}/g,
-      (_match, key, content) => (hasValue(key) ? content : '')
-    )
-
-    // Then handle {{#if KEY}}...{{else}}...{{/if}}
-    current = current.replace(
-      /\{\{#if ([A-Za-z0-9_]+)\}\}([\s\S]*?)\{\{else\}\}([\s\S]*?)\{\{\/if\}\}/g,
-      (_match, key, ifContent, elseContent) => (hasValue(key) ? ifContent : elseContent)
-    )
-
-    safety++
-  }
-
-  return current
-}
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -288,12 +247,25 @@ export default async function TemplateDetailPage({ params }: PageProps) {
       }
     }
 
+    // Also populate sample Nikkah / Walima placeholders for emerald-nikkah-wedding
+    templateHtml = templateHtml.replace(/\{\{NIKKAH_DATE\}\}/g, '14th March 2026')
+    templateHtml = templateHtml.replace(/\{\{NIKKAH_TIME\}\}/g, 'After Asr Prayer')
+    templateHtml = templateHtml.replace(/\{\{NIKKAH_VENUE_NAME\}\}/g, 'Masjid Al-Falah')
+    templateHtml = templateHtml.replace(/\{\{NIKKAH_VENUE_ADDRESS\}\}/g, '221 Crescent Ave, NY 10021')
+    templateHtml = templateHtml.replace(/\{\{NIKKAH_NOTE\}\}/g, '')
+    templateHtml = templateHtml.replace(/\{\{WALIMA_DATE\}\}/g, '15th March 2026')
+    templateHtml = templateHtml.replace(/\{\{WALIMA_TIME\}\}/g, '7:00 PM Onwards')
+    templateHtml = templateHtml.replace(/\{\{WALIMA_VENUE_NAME\}\}/g, 'Al-Noor Banquet Hall')
+    templateHtml = templateHtml.replace(/\{\{WALIMA_NOTE\}\}/g, 'Dinner & celebration for all guests')
+
     // Resolve all {{#if}}...{{else}}...{{/if}} and {{#if}}...{{/if}} blocks.
     // This is critical for templates that have Handlebars conditionals inside <script> tags
     // (e.g., ADD_MUSIC, countdown_target) which would break JS if left unresolved.
     const previewData: Record<string, string | boolean | string[]> = {
       add_music: true,
       scratch_location: isRoyalNavyDoor ? 'Mumbai' : 'Friday through Sunday · Udaipur',
+      wedding_date: isRoyalNavyDoor ? '15 February 2026' : '21 Nov',
+      scratch_date: '21 — 23 NOVEMBER 2026',
       wedding_venue_address: isRoyalNavyDoor ? 'Apollo Bunder, Mumbai' : 'Private Beachfront, Benaulim, Goa',
       couple_photos_0: fallbackPhotos[0],
       couple_photos_1: fallbackPhotos[1],
@@ -308,7 +280,35 @@ export default async function TemplateDetailPage({ params }: PageProps) {
       groom_family_photo_0: fallbackPhotos[1],
       countdown_target: '2026-11-21T17:30:00+05:30',
     }
-    templateHtml = resolveConditionalsWithElse(templateHtml, previewData)
+    const previewEventState = computeEventVisibility(slug, {}, { fallbackAllIfNoneEntered: true })
+    const previewEventValues: ResolvedEventTextValues = {
+      haldi_date: '20th November 2026',
+      haldi_time: '10:00 AM onwards',
+      haldi_venue_name: 'Taj Exotica Resort & Spa',
+      haldi_venue_address: 'Benaulim, Goa',
+      haldi_dress_code: 'Shades of yellow',
+      wedding_date_display: '21st November 2026',
+      wedding_time_display: '4:00 PM – Sunset',
+      wedding_venue_name: isRoyalNavyDoor ? 'The Taj Mahal Palace' : 'Taj Exotica Resort & Spa',
+      wedding_venue_address: isRoyalNavyDoor ? 'Apollo Bunder, Mumbai' : 'Private Beachfront, Benaulim, Goa',
+      wedding_muhurat_note: isRoyalNavyDoor ? 'Traditional attire is requested' : 'Pheras at 5:30 PM',
+      reception_date: '22nd November 2026',
+      reception_time: '7:30 PM onwards',
+      reception_venue_name: 'Taj Exotica Resort & Spa',
+      reception_venue_address: 'Grand Ballroom, Benaulim, Goa',
+      reception_note: 'Dinner, dance & celebrations',
+      nikkah_date: '14th March 2026',
+      nikkah_time: 'After Asr Prayer',
+      nikkah_venue_name: 'Masjid Al-Falah',
+      nikkah_venue_address: '221 Crescent Ave, NY 10021',
+      nikkah_note: '',
+      walima_date: '15th March 2026',
+      walima_time: '7:00 PM Onwards',
+      walima_venue_name: 'Al-Noor Banquet Hall',
+      walima_note: 'Dinner & celebration for all guests',
+    }
+    templateHtml = applyEventMetadata(templateHtml, previewEventState, previewEventValues, previewData)
+    templateHtml = resolveConditionals(templateHtml, previewData)
   } catch (e) {
     console.error('Failed to load template html:', e)
   }

@@ -121,6 +121,8 @@ body{background:#0d0305;display:flex;flex-direction:column;align-items:center;ju
 @keyframes petalBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(0.2) rotate(0deg);}12%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--rot-mid));}100%{opacity:0;transform:translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.7) rotate(var(--rot-end));}}
 .events-timeline{position:relative;padding-left:45px;}
 .events-timeline::before{content:'';position:absolute;left:20px;top:24px;bottom:24px;width:2px;background:linear-gradient(180deg, var(--gold), var(--crimson), var(--gold));opacity:0.2;border-radius:2px;}
+.events-timeline.single-event{padding-left:0;}
+.events-timeline.single-event::before,.events-timeline.single-event .event-timeline-dot{display:none;}
 .event-timeline-item{position:relative;margin-bottom:36px;}
 .event-timeline-item:last-child{margin-bottom:0;}
 .event-timeline-dot{position:absolute;left:-45px;top:22px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 4px 15px rgba(0,0,0,0.15);transition:all 0.3s ease;}
@@ -290,57 +292,65 @@ body{background:#0d0305;display:flex;flex-direction:column;align-items:center;ju
     <div class="scratch-progress-inline" id="scratchProgressInline"><div class="scratch-progress-bar" id="scratchProgress"></div></div>
     <div class="scratch-revealed-badge" id="scratchBadge"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2L12,8L18,8L13,12L15,18L10,14L5,18L7,12L2,8L8,8Z" fill="currentColor"/></svg>Date Revealed!</div>
   </div>
+  {{#if SHOW_EVENTS_SECTION}}
   <div class="section">
-    <p class="section-eyebrow reveal">Three Days of Celebration</p>
+    <p class="section-eyebrow reveal">{{EVENTS_EYEBROW}}</p>
     <p class="section-title reveal">Our Events</p>
-    <p class="section-sub reveal">Haldi, Wedding &amp; Reception</p>
-    <div class="events-timeline">
+    <p class="section-sub reveal">{{EVENTS_SUBTITLE}}</p>
+    <div class="events-timeline {{EVENTS_LAYOUT_CLASS}}">
+      {{#if SHOW_HALDI}}
       <div class="event-timeline-item event-tl-1 reveal">
         <div class="event-timeline-dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12,2C12,2 8,6 8,10C8,12.2 9.8,14 12,14C14.2,14 16,12.2 16,10C16,6 12,2 12,2Z" fill="#fff" opacity="0.9"/></svg></div>
         <div class="event-card-new">
           <div class="event-card-accent"></div>
           <div class="event-card-content">
-            <div class="event-card-top"><div class="event-name-group"><span class="event-day-tag">Day 1</span><div class="event-name">Haldi Ceremony</div><div class="event-tagline">A blessing of turmeric &amp; love</div></div></div>
+            <div class="event-card-top"><div class="event-name-group"><span class="event-day-tag">{{HALDI_DAY_LABEL}}</span><div class="event-name">Haldi Ceremony</div><div class="event-tagline">A blessing of turmeric &amp; love</div></div></div>
             <div class="event-details-grid">
-              <div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2,8L18,8" stroke="currentColor" stroke-width="1.3"/><path d="M6,2L6,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M14,2L14,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Date</span></div><span class="event-detail-value">{{HALDI_DATE}}</span></div>
-              <div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10,5L10,10L14,12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Time</span></div><span class="event-detail-value">{{HALDI_TIME}}</span></div>
-              <div class="event-detail-item" style="grid-column:span 2"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg><span class="event-detail-label">Venue</span></div><span class="event-detail-value">{{HALDI_VENUE_NAME}}</span></div>
+              {{#if HALDI_DATE}}<div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2,8L18,8" stroke="currentColor" stroke-width="1.3"/><path d="M6,2L6,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M14,2L14,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Date</span></div><span class="event-detail-value">{{HALDI_DATE}}</span></div>{{/if}}
+              {{#if HALDI_TIME}}<div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10,5L10,10L14,12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Time</span></div><span class="event-detail-value">{{HALDI_TIME}}</span></div>{{/if}}
+              {{#if HALDI_VENUE_OR_ADDRESS}}<div class="event-detail-item" style="grid-column:span 2"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg><span class="event-detail-label">Venue</span></div><span class="event-detail-value">{{HALDI_VENUE_NAME}}{{#if HALDI_VENUE_AND_ADDRESS}}, {{/if}}{{HALDI_VENUE_ADDRESS}}</span></div>{{/if}}
             </div>
-            <div class="event-card-footer"><span class="event-note">ðŸŒ¼ {{HALDI_DRESS_CODE}}</span><a class="event-directions" href="https://www.google.com/maps/search/?api=1&amp;query={{HALDI_VENUE_NAME}} {{HALDI_VENUE_ADDRESS}}" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="10" cy="8" r="2" fill="currentColor"/></svg>Directions</a></div>
+            <div class="event-card-footer">{{#if HALDI_DRESS_CODE}}<span class="event-note">🌼 {{HALDI_DRESS_CODE}}</span>{{else}}<span></span>{{/if}}{{#if HALDI_VENUE_OR_ADDRESS}}<a class="event-directions" href="https://www.google.com/maps/search/?api=1&amp;query={{HALDI_VENUE_NAME}} {{HALDI_VENUE_ADDRESS}}" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="10" cy="8" r="2" fill="currentColor"/></svg>Directions</a>{{/if}}</div>
           </div>
         </div>
       </div>
+      {{/if}}
+      {{#if SHOW_WEDDING}}
       <div class="event-timeline-item event-tl-2 reveal delay-1">
         <div class="event-timeline-dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="13" r="5" stroke="#fff" stroke-width="1.5" fill="none"/><circle cx="15" cy="13" r="5" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M12,8L12,4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M10,4L14,4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></div>
         <div class="event-card-new">
           <div class="event-card-accent"></div>
           <div class="event-card-content">
-            <div class="event-card-top"><div class="event-name-group"><span class="event-day-tag">Day 2</span><div class="event-name">Wedding Ceremony</div><div class="event-tagline">The sacred union of two souls</div></div></div>
+            <div class="event-card-top"><div class="event-name-group"><span class="event-day-tag">{{WEDDING_DAY_LABEL}}</span><div class="event-name">Wedding Ceremony</div><div class="event-tagline">The sacred union of two souls</div></div></div>
             <div class="event-details-grid">
-              <div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2,8L18,8" stroke="currentColor" stroke-width="1.3"/><path d="M6,2L6,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M14,2L14,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Date</span></div><span class="event-detail-value">{{WEDDING_DATE}}</span></div>
-              <div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10,5L10,10L14,12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Time</span></div><span class="event-detail-value">{{WEDDING_TIME}}</span></div>
-              <div class="event-detail-item" style="grid-column:span 2"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg><span class="event-detail-label">Venue</span></div><span class="event-detail-value">{{WEDDING_VENUE_NAME}}</span></div>
+              {{#if WEDDING_DATE_DISPLAY}}<div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2,8L18,8" stroke="currentColor" stroke-width="1.3"/><path d="M6,2L6,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M14,2L14,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Date</span></div><span class="event-detail-value">{{WEDDING_DATE}}</span></div>{{/if}}
+              {{#if WEDDING_TIME_DISPLAY}}<div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10,5L10,10L14,12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Time</span></div><span class="event-detail-value">{{WEDDING_TIME}}</span></div>{{/if}}
+              {{#if WEDDING_VENUE_OR_ADDRESS}}<div class="event-detail-item" style="grid-column:span 2"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg><span class="event-detail-label">Venue</span></div><span class="event-detail-value">{{WEDDING_VENUE_NAME}}{{#if WEDDING_VENUE_AND_ADDRESS}}, {{/if}}{{WEDDING_VENUE_ADDRESS}}</span></div>{{/if}}
             </div>
-            <div class="event-card-footer"><span class="event-note">âœ¦ {{WEDDING_MUHURAT_NOTE}}</span><a class="event-directions" href="https://www.google.com/maps/search/?api=1&amp;query={{WEDDING_VENUE_NAME}} {{WEDDING_VENUE_ADDRESS}}" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="10" cy="8" r="2" fill="currentColor"/></svg>Directions</a></div>
+            <div class="event-card-footer">{{#if WEDDING_MUHURAT_NOTE}}<span class="event-note">✦ {{WEDDING_MUHURAT_NOTE}}</span>{{else}}<span></span>{{/if}}{{#if WEDDING_VENUE_OR_ADDRESS}}<a class="event-directions" href="https://www.google.com/maps/search/?api=1&amp;query={{WEDDING_VENUE_NAME}} {{WEDDING_VENUE_ADDRESS}}" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="10" cy="8" r="2" fill="currentColor"/></svg>Directions</a>{{/if}}</div>
           </div>
         </div>
       </div>
+      {{/if}}
+      {{#if SHOW_RECEPTION}}
       <div class="event-timeline-item event-tl-3 reveal delay-2">
         <div class="event-timeline-dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6,3L18,3L14,11L14,18L17,18L17,20L7,20L7,18L10,18L10,11Z" fill="#fff"/></svg></div>
         <div class="event-card-new">
           <div class="event-card-accent"></div>
           <div class="event-card-content">
-            <div class="event-card-top"><div class="event-name-group"><span class="event-day-tag">Day 2</span><div class="event-name">Reception</div><div class="event-tagline">An evening of celebration &amp; joy</div></div></div>
+            <div class="event-card-top"><div class="event-name-group"><span class="event-day-tag">{{RECEPTION_DAY_LABEL}}</span><div class="event-name">Reception</div><div class="event-tagline">An evening of celebration &amp; joy</div></div></div>
             <div class="event-details-grid">
-              <div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2,8L18,8" stroke="currentColor" stroke-width="1.3"/><path d="M6,2L6,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M14,2L14,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Date</span></div><span class="event-detail-value">{{RECEPTION_DATE}}</span></div>
-              <div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10,5L10,10L14,12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Time</span></div><span class="event-detail-value">{{RECEPTION_TIME}}</span></div>
+              {{#if RECEPTION_DATE}}<div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2,8L18,8" stroke="currentColor" stroke-width="1.3"/><path d="M6,2L6,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M14,2L14,6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Date</span></div><span class="event-detail-value">{{RECEPTION_DATE}}</span></div>{{/if}}
+              {{#if RECEPTION_TIME}}<div class="event-detail-item"><div class="event-detail-icon"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10,5L10,10L14,12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="event-detail-label">Time</span></div><span class="event-detail-value">{{RECEPTION_TIME}}</span></div>{{/if}}
             </div>
-            <div class="event-card-footer"><span class="event-note">ðŸ¥‚ {{RECEPTION_NOTE}}</span><a class="event-directions" href="https://www.google.com/maps/search/?api=1&amp;query={{WEDDING_VENUE_NAME}} {{WEDDING_VENUE_ADDRESS}}" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="10" cy="8" r="2" fill="currentColor"/></svg>Directions</a></div>
+            <div class="event-card-footer">{{#if RECEPTION_NOTE}}<span class="event-note">🥂 {{RECEPTION_NOTE}}</span>{{else}}<span></span>{{/if}}{{#if CRIMSON_RECEPTION_VENUE_OR_ADDRESS}}<a class="event-directions" href="https://www.google.com/maps/search/?api=1&amp;query={{RECEPTION_VENUE_NAME}} {{WEDDING_VENUE_NAME}} {{WEDDING_VENUE_ADDRESS}}" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" fill="none"><path d="M10,2C6.7,2 4,4.7 4,8C4,12.5 10,17 10,17C10,17 16,12.5 16,8C16,4.7 13.3,2 10,2Z" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="10" cy="8" r="2" fill="currentColor"/></svg>Directions</a>{{/if}}</div>
           </div>
         </div>
       </div>
+      {{/if}}
     </div>
   </div>
+  {{/if}}
   <div class="countdown-section">
     <p class="section-eyebrow reveal">Counting Down To</p>
     <p class="section-title reveal">The Big Day</p>
@@ -401,7 +411,7 @@ body{background:#0d0305;display:flex;flex-direction:column;align-items:center;ju
   <div class="card-footer reveal">
     <div class="footer-ornament"><svg width="80" height="20" viewBox="0 0 80 20" fill="none"><path d="M0,10 Q20,0 40,10 Q60,20 80,10" stroke="#c9a227" stroke-width="0.8" fill="none" opacity="0.4"/><circle cx="40" cy="10" r="2.5" fill="#c9a227" opacity="0.5"/></svg></div>
     <p class="footer-text">With Love &amp; Joy</p>
-    <p class="footer-sub">{{GROOM_NAME}} &amp; {{BRIDE_NAME}} Â· {{WEDDING_DATE}}</p>
+    <p class="footer-sub">{{GROOM_NAME}} &amp; {{BRIDE_NAME}}{{#if WEDDING_DATE}} · {{WEDDING_DATE}}{{else}}{{#if SCRATCH_DATE}} · {{SCRATCH_DATE}}{{/if}}{{/if}}</p>
     <p class="footer-copyright">Made with â™¥ on WedVibe</p>
   </div>
 </div>

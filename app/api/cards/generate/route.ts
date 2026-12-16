@@ -2,7 +2,12 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { sendCardDeliveredEmail } from '@/lib/resend'
 import { generateSlug } from '@/lib/utils'
-import { resolveConditionals } from '@/lib/template-utils'
+import {
+  resolveConditionals,
+  computeEventVisibility,
+  applyEventMetadata,
+  type ResolvedEventTextValues,
+} from '@/lib/template-utils'
 import { escapeHtml, safeUrl } from '@/lib/xss'
 import { nanoid } from 'nanoid'
 import fs from 'fs'
@@ -166,7 +171,7 @@ export async function POST(req: Request) {
     if (rawCountdown) {
       derivedIso = rawCountdown.includes('T') ? rawCountdown : `${rawCountdown}T12:00:00+05:30`
     } else {
-      const fallbackDateKey = ['scratch_date', 'nikkah_date', 'wedding_date', 'wedding_ceremony_date', 'haldi_date']
+      const fallbackDateKey = ['scratch_date', 'nikkah_date', 'wedding_date', 'wedding_ceremony_date', 'haldi_date', 'reception_date', 'walima_date']
         .find(k => typeof ef[k] === 'string' && (ef[k] as string).trim())
       if (fallbackDateKey) {
         const d = (ef[fallbackDateKey] as string).trim()
@@ -279,7 +284,66 @@ export async function POST(req: Request) {
         })
       }
     })
+    const eventRawData: Record<string, unknown> = {
+      ...resolvedExtraFields,
+      event_date: customization.event_date || '',
+      event_time: customization.event_time || '',
+      venue_name: customization.venue_name || '',
+      venue_address: customization.venue_address || '',
+    }
+    const eventState = computeEventVisibility(template.slug, eventRawData, {
+      fallbackAllIfNoneEntered: false,
+    })
+
+    const formatExtraDate = (rawVal: unknown): string => {
+      if (typeof rawVal !== 'string' || !rawVal.trim()) return ''
+      if (/^\d{4}-\d{2}-\d{2}$/.test(rawVal)) {
+        return new Date(rawVal).toLocaleDateString('en-IN', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        })
+      }
+      return rawVal
+    }
+    const strVal = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
+
+    const resolvedEventValues: ResolvedEventTextValues = {
+      haldi_date: formatExtraDate(resolvedExtraFields['haldi_date']),
+      haldi_time: strVal(resolvedExtraFields['haldi_time']),
+      haldi_venue_name: strVal(resolvedExtraFields['haldi_venue_name']),
+      haldi_venue_address: strVal(resolvedExtraFields['haldi_venue_address']),
+      haldi_dress_code: strVal(resolvedExtraFields['haldi_dress_code']),
+      wedding_date_display: eventState.usesCeremonyPrefix
+        ? formatExtraDate(resolvedExtraFields['wedding_ceremony_date'])
+        : formatExtraDate(resolvedExtraFields['wedding_date']),
+      wedding_time_display: eventState.usesCeremonyPrefix
+        ? strVal(resolvedExtraFields['wedding_ceremony_time'])
+        : strVal(resolvedExtraFields['wedding_time']),
+      wedding_venue_name: strVal(resolvedExtraFields['wedding_venue_name']),
+      wedding_venue_address: strVal(resolvedExtraFields['wedding_venue_address']),
+      wedding_muhurat_note: strVal(resolvedExtraFields['wedding_muhurat_note']),
+      reception_date: formatExtraDate(resolvedExtraFields['reception_date']),
+      reception_time: strVal(resolvedExtraFields['reception_time']),
+      reception_venue_name: strVal(resolvedExtraFields['reception_venue_name']),
+      reception_venue_address: strVal(resolvedExtraFields['reception_venue_address']),
+      reception_note: strVal(resolvedExtraFields['reception_note']),
+      nikkah_date: formatExtraDate(resolvedExtraFields['nikkah_date']),
+      nikkah_time: strVal(resolvedExtraFields['nikkah_time']),
+      nikkah_venue_name: strVal(resolvedExtraFields['nikkah_venue_name']),
+      nikkah_venue_address: strVal(resolvedExtraFields['nikkah_venue_address']),
+      nikkah_note: strVal(resolvedExtraFields['nikkah_note']),
+      walima_date: formatExtraDate(resolvedExtraFields['walima_date']),
+      walima_time: strVal(resolvedExtraFields['walima_time']),
+      walima_venue_name: strVal(resolvedExtraFields['walima_venue_name']),
+      walima_note: strVal(resolvedExtraFields['walima_note']),
+    }
+
+    html = applyEventMetadata(html, eventState, resolvedEventValues, conditionalData)
     html = resolveConditionals(html, conditionalData)
+    // Strip any unpopulated uppercase placeholder tokens (e.g. optional fields omitted from extra_fields)
+    html = html.replace(/\{\{[A-Z0-9_]+\}\}/g, '')
 
     // 6. Build OG tags (card_url already determined above)
     // Inject Open Graph tags for previews (WhatsApp, iMessage, etc.)
