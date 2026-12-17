@@ -26,7 +26,7 @@ export function HeroSection() {
 
             {/* Headline */}
             <h1 className="font-playfair text-4xl sm:text-6xl lg:text-[5.5rem] text-foreground leading-[1.1] mb-6 tracking-wide">
-              India&apos;s Most Loved Animated Digital Wedding Invitations — Just ₹499
+              India&apos;s Most Loved Animated Digital Wedding Invitations — Starting ₹100
             </h1>
 
             {/* Subtext */}

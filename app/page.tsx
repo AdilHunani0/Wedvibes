@@ -11,9 +11,9 @@ import { CTABanner } from '@/components/home/CTABanner'
 import { HomeSEOContent } from '@/components/home/HomeSEOContent'
 
 export const metadata = {
-  title: "Animated Digital Wedding Card \u20b9499 | WedVibe",
+  title: "Animated Digital Wedding Card Starting \u20b9100 | WedVibe",
   description:
-    'Send animated digital wedding invitations via WhatsApp instantly. Starting \u20b9499 only. Beautiful shaadi cards loved by 1000s of Indian couples. Order now!',
+    'Send animated digital wedding invitations via WhatsApp instantly. Starting \u20b9100 only. Beautiful shaadi cards loved by 1000s of Indian couples. Order now!',
   alternates: {
     canonical: 'https://wedvibe.in',
   },
@@ -31,7 +31,7 @@ const productSchema = {
   offers: {
     '@type': 'Offer',
     priceCurrency: 'INR',
-    price: '499',
+    price: '100',
     priceValidUntil: '2026-12-31',
     availability: 'https://schema.org/InStock',
     seller: { '@type': 'Organization', name: 'WedVibe' },
@@ -47,7 +47,7 @@ const faqSchema = {
       name: 'How much does a digital wedding invitation cost at WedVibe?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'WedVibe digital wedding invitations start at just \u20b9499. This includes a fully animated design, personalisation with your wedding details, and a WhatsApp-ready file you can share instantly.',
+        text: 'WedVibe digital wedding invitations start at just \u20b9100. This includes a fully animated design, personalisation with your wedding details, and a WhatsApp-ready file you can share instantly.',
       },
     },
     {
@@ -90,7 +90,7 @@ const localBusinessSchema = {
   '@type': 'LocalBusiness',
   name: 'WedVibe',
   description:
-    "India's leading animated digital wedding invitation platform. WhatsApp-ready shaadi cards starting at \u20b9499.",
+    "India's leading animated digital wedding invitation platform. WhatsApp-ready shaadi cards starting at \u20b9100.",
   url: 'https://wedvibe.in',
   telephone: '+91-8200736691',
   email: 'support@wedvibe.in',

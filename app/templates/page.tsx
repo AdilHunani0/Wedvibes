@@ -6,7 +6,7 @@ import Link from 'next/link'
 export const metadata = {
   title: 'Animated Wedding Card Templates India | WedVibe',
   description:
-    'Browse 50+ animated digital wedding card templates. WhatsApp-ready designs for every style — Hindu, Muslim, Christian & more. Starting \u20b9499. Preview free!',
+    'Browse 50+ animated digital wedding card templates. WhatsApp-ready designs for every style — Hindu, Muslim, Christian & more. Starting \u20b9100. Preview free!',
   alternates: { canonical: 'https://wedvibe.in/templates' },
 }
 

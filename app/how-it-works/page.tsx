@@ -5,7 +5,7 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'How It Works — WhatsApp Wedding Card in Minutes | WedVibe',
   description:
-    'See how WedVibe creates your animated digital wedding card in 3 easy steps. WhatsApp-ready in minutes. Starting \u20b9499. It\u2019s that simple \u2014 view the process!',
+    'See how WedVibe creates your animated digital wedding card in 3 easy steps. WhatsApp-ready in minutes. Starting \u20b9100. It\u2019s that simple \u2014 view the process!',
   alternates: { canonical: 'https://wedvibe.in/how-it-works' },
 }
 
@@ -261,7 +261,7 @@ export default function HowItWorksPage() {
                 href="/templates"
                 className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-gold text-[#2a1810] font-semibold text-sm hover:bg-gold-light hover:-translate-y-0.5 transition-all duration-300 shadow-lg"
               >
-                Get Started — It&apos;s Free
+                Get Started — Starts at ₹100
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </Link>
               <Link
@@ -294,7 +294,7 @@ export default function HowItWorksPage() {
             href="/pricing"
             className="text-[#a0522d] font-semibold underline underline-offset-4 hover:text-[#7a3a20] transition-colors"
           >
-            View pricing — from ₹499
+            View pricing — starts at ₹100
           </Link>
           <Link
             href="/contact"

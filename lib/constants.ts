@@ -1,7 +1,7 @@
 import type { TemplateTier } from './types'
 
 export const TIER_PRICES: Record<TemplateTier, number> = {
-  basic: 9900,    // ₹99 in paise
+  basic: 10000,   // ₹100 in paise
   standard: 24900, // ₹249 in paise
   premium: 49900,  // ₹499 in paise
 }

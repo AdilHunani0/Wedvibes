@@ -2,9 +2,9 @@ import { PricingSection } from '@/components/home/PricingSection'
 import Link from 'next/link'
 
 export const metadata = {
-  title: 'Digital Wedding Invitation Price \u20b9499 | WedVibe',
+  title: 'Digital Wedding Invitation Price Starting \u20b9100 | WedVibe',
   description:
-    'Digital wedding invitations starting at just \u20b9499. See all WedVibe plans — animated WhatsApp cards, RSVP links, and premium designs. No hidden charges!',
+    'Digital wedding invitations starting at just \u20b9100. See all WedVibe plans — animated WhatsApp cards, RSVP links, and premium designs. No hidden charges!',
   alternates: { canonical: 'https://wedvibe.in/pricing' },
 }
 
@@ -19,7 +19,7 @@ export default function PricingPage() {
   return (
     <div className="space-y-12">
       <h1 className="sr-only">
-        Digital Wedding Invitation Price — Starting ₹499, No Hidden Charges
+        Digital Wedding Invitation Price — Starting ₹100, No Hidden Charges
       </h1>
       <PricingSection />
 

@@ -4,7 +4,7 @@ export function HomeSEOContent() {
   const bulletPoints = [
     {
       title: 'Save money',
-      desc: 'Our online wedding card costs just ₹499 — a fraction of printed cards',
+      desc: 'Our online wedding card starts at just ₹100 — a fraction of printed cards',
     },
     {
       title: 'Save time',
@@ -51,7 +51,7 @@ export function HomeSEOContent() {
           <p>
             Planning a wedding in India is a celebration like no other — and your wedding
             invitation should match that energy. WedVibe creates animated digital wedding
-            cards that your guests will actually save and remember, at just ₹499.
+            cards that your guests will actually save and remember, starting at just ₹100.
           </p>
           <p>
             Forget expensive printed cards that arrive late and get lost. With WedVibe, your

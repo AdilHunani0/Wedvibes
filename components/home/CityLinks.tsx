@@ -57,7 +57,7 @@ export function CityLinks() {
               href="/pricing"
               className="text-[#a0522d] font-semibold underline underline-offset-4 hover:text-[#7a3a20] transition-colors"
             >
-              View pricing — starts at ₹499
+              View pricing — starts at ₹100
             </Link>
             <Link
               href="/how-it-works"

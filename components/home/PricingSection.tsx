@@ -2,17 +2,17 @@ import Link from 'next/link'
 
 const TIERS = [
   { 
-    id: 'free', 
-    name: 'Free Trial', 
-    price: '₹0', 
-    desc: 'Perfect to test the waters', 
+    id: 'basic', 
+    name: 'Basic', 
+    price: '₹100', 
+    desc: 'Great for simple, elegant invites', 
     highlight: false,
     features: [
       'Access to "Rose Bloom" template',
       '2 photo slots',
       'Shareable link',
       'Mobile optimised',
-      'Valid 7 days',
+      'Valid 30 days',
     ]
   },
   { 
@@ -80,6 +80,9 @@ export function PricingSection() {
                   {tier.id === 'premium' && (
                     <span className={`text-sm font-medium mb-2 ${tier.highlight ? 'text-white/60' : 'text-brown-muted'}`}>/card</span>
                   )}
+                  {tier.id === 'basic' && (
+                    <span className={`text-sm font-medium mb-2 ${tier.highlight ? 'text-white/60' : 'text-brown-muted'}`}>/card</span>
+                  )}
                 </div>
               </div>
 
@@ -97,14 +100,14 @@ export function PricingSection() {
               </ul>
 
               <Link
-                href={tier.id === 'free' ? '/templates' : '/templates?category=wedding'}
+                href={tier.id === 'basic' ? '/templates' : '/templates?category=wedding'}
                 className={`block text-center py-4.5 rounded-full font-semibold text-sm sm:text-base tracking-wide transition-all active:scale-95 ${
                   tier.highlight
                     ? 'bg-gradient-to-r from-gold to-[#b8944e] text-maroon hover:shadow-lg hover:shadow-gold/20 border border-gold/50 hover:brightness-110'
                     : 'bg-transparent text-maroon hover:bg-gold/10 border border-gold/40'
                 }`}
               >
-                {tier.id === 'free' ? 'Browse Templates' : 'Start Creating ✦'}
+                {tier.id === 'basic' ? 'Browse Templates' : 'Start Creating ✦'}
               </Link>
             </div>
           ))}

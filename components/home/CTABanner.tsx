@@ -27,7 +27,7 @@ export function CTABanner() {
         >
           Start creating now ✦
         </Link>
-        <p className="text-white/60 text-xs sm:text-sm mt-6 sm:mt-8 tracking-widest uppercase">No signup required to browse · Starts at ₹99</p>
+        <p className="text-white/60 text-xs sm:text-sm mt-6 sm:mt-8 tracking-widest uppercase">No signup required to browse · Starts at ₹100</p>
       </div>
     </section>
   )
