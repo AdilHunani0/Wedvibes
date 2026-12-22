@@ -2,7 +2,16 @@
 
 import Link from 'next/link'
 
+const SAMPLE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function getFutureSampleDate(): string {
+  const now = new Date()
+  const future = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 4, 24))
+  return `24th ${SAMPLE_MONTHS[future.getUTCMonth()]} ${future.getUTCFullYear()}`
+}
+
 export function HeroSection() {
+  const sampleDate = getFutureSampleDate()
   return (
     <section className="relative overflow-hidden bg-paper min-h-[90vh] flex items-center pt-24 pb-20">
       {/* Background soft glows */}
@@ -26,7 +35,7 @@ export function HeroSection() {
 
             {/* Headline */}
             <h1 className="font-playfair text-4xl sm:text-6xl lg:text-[5.5rem] text-foreground leading-[1.1] mb-6 tracking-wide">
-              India&apos;s Most Loved Animated Digital Wedding Invitations — Starting ₹100
+              Animated Digital Wedding Invitations — Starting ₹100
             </h1>
 
             {/* Subtext */}
@@ -56,7 +65,7 @@ export function HeroSection() {
             <div className="flex items-center justify-center md:justify-start gap-8 sm:gap-12 w-full md:w-auto border-t border-gold/20 pt-8">
               {[
                 { value: 'Launch', label: 'Edition' },
-                { value: '10+', label: 'Premium Templates' },
+                { value: '11', label: 'Animated Templates' },
                 { value: '100%', label: 'Customisable' },
               ].map((stat) => (
                 <div key={stat.label} className="text-center md:text-left">
@@ -98,7 +107,7 @@ export function HeroSection() {
                   </div>
                   
                   <p className="text-gold/80 text-[9px] sm:text-[10px] tracking-[0.2em] uppercase font-medium relative z-10">Save The Date</p>
-                  <p className="font-playfair text-lg sm:text-xl text-white mt-2 relative z-10">24th Nov 2026</p>
+                  <p className="font-playfair text-lg sm:text-xl text-white mt-2 relative z-10">{sampleDate}</p>
                 </div>
 
                 {/* Animated Petals (CSS) */}

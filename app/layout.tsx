@@ -24,10 +24,10 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL('https://wedvibe.in'),
   title: {
-    default: 'Animated Digital Wedding Card ₹499 | WedVibe',
+    default: 'Animated Digital Wedding Card Starting ₹100 | WedVibe',
     template: '%s | WedVibe'
   },
-  description: 'Send animated digital wedding invitations via WhatsApp instantly. Starting ₹499 only. Beautiful shaadi cards loved by 1000s of Indian couples. Order now!',
+  description: 'Send animated digital wedding invitations via WhatsApp instantly. Starting ₹100. Beautiful shaadi cards made in India. Order now!',
   keywords: [
     'digital wedding invitation',
     'animated wedding card india',
@@ -45,14 +45,14 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: 'https://wedvibe.in',
     siteName: 'WedVibe',
-    title: 'Animated Digital Wedding Card ₹499 | WedVibe',
-    description: 'Send animated digital wedding invitations via WhatsApp instantly. Starting ₹499. Beautiful shaadi cards for Indian couples.',
+    title: 'Animated Digital Wedding Card Starting ₹100 | WedVibe',
+    description: 'Send animated digital wedding invitations via WhatsApp instantly. Starting ₹100. Beautiful shaadi cards made in India.',
     images: [{ url: '/engagement-hero.png', width: 1200, height: 630, alt: 'WedVibe animated digital wedding invitation card' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Animated Digital Wedding Card ₹499 | WedVibe',
-    description: 'Send animated digital wedding invitations via WhatsApp instantly. Starting ₹499.',
+    title: 'Animated Digital Wedding Card Starting ₹100 | WedVibe',
+    description: 'Send animated digital wedding invitations via WhatsApp instantly. Starting ₹100.',
     images: ['/engagement-hero.png'],
   },
   icons: {
@@ -76,7 +76,7 @@ export default function RootLayout({
       name: 'WedVibe',
       url: 'https://wedvibe.in',
       logo: 'https://wedvibe.in/logo.png',
-      description: "India's leading animated digital wedding invitation platform.",
+      description: 'Animated digital wedding invitation platform made in India by a small, dedicated team.',
       sameAs: [
         'https://www.instagram.com/wedvibe.in_/',
         'https://facebook.com/wedvibe.in'
@@ -93,7 +93,7 @@ export default function RootLayout({
       offers: {
         '@type': 'Offer',
         priceCurrency: 'INR',
-        price: '499',
+        price: '100',
         priceValidUntil: '2026-12-31',
         availability: 'https://schema.org/InStock',
         seller: { '@type': 'Organization', name: 'WedVibe' },
@@ -103,13 +103,13 @@ export default function RootLayout({
       '@context': 'https://schema.org',
       '@type': 'LocalBusiness',
       name: 'WedVibe',
-      description: "India's leading animated digital wedding invitation platform. WhatsApp-ready shaadi cards starting at ₹499.",
+      description: 'Animated digital wedding invitations made in India. WhatsApp-ready shaadi cards starting at ₹100.',
       url: 'https://wedvibe.in',
       telephone: '+91-8200736691',
       email: 'support@wedvibe.in',
       address: { '@type': 'PostalAddress', addressCountry: 'IN' },
       areaServed: ['Delhi', 'Mumbai', 'Ahmedabad', 'Jaipur', 'Surat', 'Chennai', 'Pune', 'Kolkata', 'Hyderabad', 'India'],
-      priceRange: '₹499',
+      priceRange: '₹100 – ₹499',
       openingHours: 'Mo-Su 09:00-21:00',
       logo: 'https://wedvibe.in/logo.png',
       image: 'https://wedvibe.in/engagement-hero.png',
@@ -124,7 +124,7 @@ export default function RootLayout({
           name: 'How much does a digital wedding invitation cost at WedVibe?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'WedVibe digital wedding invitations start at just ₹499. This includes a fully animated design, personalisation with your wedding details, and a WhatsApp-ready file you can share instantly.',
+            text: 'WedVibe digital wedding invitations start at just ₹100. This includes a fully animated design, personalisation with your wedding details, and a WhatsApp-ready file you can share instantly.',
           },
         },
         {

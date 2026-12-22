@@ -10,7 +10,7 @@ export function HowItWorks() {
         </svg>
       ),
       title: 'Choose a template',
-      desc: 'Browse 6+ stunning animated templates across wedding, engagement and more categories.',
+      desc: 'Browse our animated templates across wedding, engagement and more categories.',
     },
     {
       number: '02',

@@ -16,7 +16,7 @@ const steps = [
     title: 'Choose Your Perfect Template',
     description:
       "Explore our collection of premium animated wedding invitation templates — from classic floral to modern geometric. Each template is crafted by professional designers and fully animated. Filter by style, colour palette, or occasion (wedding, engagement, reception) to find your perfect match.",
-    highlights: ['6+ premium animated templates', 'Filter by style & occasion', 'Free preview before you buy'],
+    highlights: ['Browse our animated templates', 'Filter by style & occasion', 'Free preview before you buy'],
     image: '/hiw-step1.png',
     imageAlt: 'WedVibe template gallery showing animated wedding card options',
     accent: 'from-gold/10 to-gold/5',
@@ -254,7 +254,7 @@ export default function HowItWorksPage() {
               <span className="text-gold-gradient">in Minutes</span>
             </h2>
             <p className="text-white/60 text-sm sm:text-base mb-10 max-w-md mx-auto">
-              Join thousands of couples who shared their special day beautifully with WedVibe.
+              Join couples who are choosing digital invitations to share their special day.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link

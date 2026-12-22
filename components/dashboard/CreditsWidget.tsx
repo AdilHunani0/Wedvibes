@@ -5,7 +5,7 @@ import { formatPrice, formatDateShort } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
 import { useCredits } from '@/hooks/useCredits'
-import { generateMetaEventId, trackMetaPixelEvent } from '@/lib/meta-pixel'
+import { trackMetaPurchaseOnce, trackMetaInitiateCheckoutOnce } from '@/lib/meta-pixel'
 import type { RazorpayOptions, RazorpayResponse } from '@/lib/types'
 
 const PLANS = [
@@ -81,7 +81,8 @@ export function CreditsWidget() {
         },
         handler: async (paymentRes: RazorpayResponse) => {
           try {
-            const purchaseEventId = generateMetaEventId('cpur')
+            const selectedPlan = PLANS.find((p) => p.id === planId)
+            const purchaseEventId = paymentRes.razorpay_payment_id || paymentRes.razorpay_order_id
             const verifyRes = await fetch('/api/credits/verify-purchase', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -98,20 +99,18 @@ export function CreditsWidget() {
               throw new Error('Verification failed')
             }
 
-            const selectedPlan = PLANS.find((p) => p.id === planId)
-            trackMetaPixelEvent(
-              'Purchase',
-              {
+            trackMetaPurchaseOnce({
+              orderOrPaymentId: purchaseEventId,
+              params: {
                 currency: 'INR',
-                value: Number((((selectedPlan?.price || 0) as number) / 100).toFixed(2)),
+                value: Number((((data.amount ?? selectedPlan?.price ?? 0) as number) / 100).toFixed(2)),
                 content_ids: [planId],
                 content_name: selectedPlan ? `${selectedPlan.name} Credits Pack` : 'Credits Pack',
                 content_category: 'planner_credits',
                 content_type: 'product',
                 num_items: 1,
               },
-              purchaseEventId
-            )
+            })
 
             refetch()
           } catch (err: unknown) {
@@ -127,6 +126,19 @@ export function CreditsWidget() {
       rzp.on('payment.failed', (res: { error: { description: string } }) => {
         setBuyingId(null)
         setError(res.error.description || 'Payment failed. Please try again.')
+      })
+      const selectedPlan = PLANS.find((p) => p.id === planId)
+      trackMetaInitiateCheckoutOnce({
+        checkoutId: data.id,
+        params: {
+          currency: 'INR',
+          value: Number((((data.amount ?? selectedPlan?.price ?? 0) as number) / 100).toFixed(2)),
+          content_ids: [planId],
+          content_name: selectedPlan ? `${selectedPlan.name} Credits Pack` : 'Credits Pack',
+          content_category: 'planner_credits',
+          content_type: 'product',
+          num_items: 1,
+        },
       })
       rzp.open()
       // Note: do NOT setBuyingId(null) here — the modal is non-blocking.

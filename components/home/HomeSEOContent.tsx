@@ -42,7 +42,7 @@ export function HomeSEOContent() {
             id="seo-heading"
             className="font-playfair text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#2a1810] leading-tight max-w-3xl mx-auto"
           >
-            Why Thousands of Indian Couples Choose WedVibe for Their Digital Wedding Invitations
+            Why Indian Couples Choose WedVibe for Their Digital Wedding Invitations
           </h2>
         </div>
 
@@ -121,9 +121,8 @@ export function HomeSEOContent() {
         <div className="p-6 rounded-2xl bg-white/60 border border-[#e8c97e]/40 shadow-sm">
           <p className="text-[#6b3d2a] text-base sm:text-lg leading-relaxed">
             With WedVibe, creating a wedding card online in India has never been simpler or
-            more affordable. Join thousands of happy couples who&apos;ve already made the
-            switch to digital. Your love story deserves a stunning entrance — order your
-            animated wedding invitation today.
+            more affordable. Join couples who are choosing digital invitations. Your love story
+            deserves a stunning entrance — order your animated wedding invitation today.
           </p>
         </div>
 

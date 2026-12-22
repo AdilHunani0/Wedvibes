@@ -107,25 +107,27 @@ export async function POST(req: Request) {
       throw new Error(customError.message)
     }
 
-    await sendMetaWebsiteEvent({
-      eventName: isFree ? 'Lead' : 'InitiateCheckout',
-      eventId: typeof metaEventId === 'string' ? metaEventId : undefined,
-      userData: {
-        email: guestEmail || user?.email || undefined,
-        externalId: user?.id || undefined,
-      },
-      customData: {
-        currency: 'INR',
-        value: Number((((tData?.price || 0) as number) / 100).toFixed(2)),
-        content_ids: [templateId],
-        content_name: tData?.name || undefined,
-        content_category: tData?.category || undefined,
-        content_type: 'product',
-        num_items: 1,
-        order_id: order.id,
-      },
-      req,
-    })
+    if (isFree) {
+      await sendMetaWebsiteEvent({
+        eventName: 'Lead',
+        eventId: typeof metaEventId === 'string' ? metaEventId : undefined,
+        userData: {
+          email: guestEmail || user?.email || undefined,
+          externalId: user?.id || undefined,
+        },
+        customData: {
+          currency: 'INR',
+          value: 0,
+          content_ids: [templateId],
+          content_name: tData?.name || undefined,
+          content_category: tData?.category || undefined,
+          content_type: 'product',
+          num_items: 1,
+          order_id: order.id,
+        },
+        req,
+      })
+    }
 
     return NextResponse.json({ orderId: order.id })
   } catch (err: unknown) {

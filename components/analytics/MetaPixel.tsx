@@ -40,7 +40,9 @@ function ensureFbqInitialized(pixelId: string): void {
     }
   }
 
-  window.fbq('init', pixelId)
+  if (typeof window.fbq === 'function') {
+    window.fbq('init', pixelId)
+  }
 }
 
 export function MetaPixel() {

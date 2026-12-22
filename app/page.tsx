@@ -11,9 +11,19 @@ import { CTABanner } from '@/components/home/CTABanner'
 import { HomeSEOContent } from '@/components/home/HomeSEOContent'
 
 export const metadata = {
-  title: "Animated Digital Wedding Card Starting \u20b9100 | WedVibe",
+  title: 'Animated Digital Wedding Card Starting ₹100 | WedVibe',
   description:
-    'Send animated digital wedding invitations via WhatsApp instantly. Starting \u20b9100 only. Beautiful shaadi cards loved by 1000s of Indian couples. Order now!',
+    'Send animated digital wedding invitations via WhatsApp instantly. Starting ₹100. Beautiful shaadi cards made in India. Order now!',
+  openGraph: {
+    title: 'Animated Digital Wedding Card Starting ₹100 | WedVibe',
+    description:
+      'Send animated digital wedding invitations via WhatsApp instantly. Starting ₹100. Beautiful shaadi cards made in India. Order now!',
+  },
+  twitter: {
+    title: 'Animated Digital Wedding Card Starting ₹100 | WedVibe',
+    description:
+      'Send animated digital wedding invitations via WhatsApp instantly. Starting ₹100. Beautiful shaadi cards made in India. Order now!',
+  },
   alternates: {
     canonical: 'https://wedvibe.in',
   },
@@ -90,7 +100,7 @@ const localBusinessSchema = {
   '@type': 'LocalBusiness',
   name: 'WedVibe',
   description:
-    "India's leading animated digital wedding invitation platform. WhatsApp-ready shaadi cards starting at \u20b9100.",
+    'Animated digital wedding invitations made in India. WhatsApp-ready shaadi cards starting at ₹100.',
   url: 'https://wedvibe.in',
   telephone: '+91-8200736691',
   email: 'support@wedvibe.in',
@@ -99,7 +109,7 @@ const localBusinessSchema = {
     'Delhi', 'Mumbai', 'Ahmedabad', 'Jaipur', 'Surat',
     'Chennai', 'Pune', 'Kolkata', 'Hyderabad', 'India',
   ],
-  priceRange: '\u20b9499',
+  priceRange: '₹100 – ₹499',
   openingHours: 'Mo-Su 09:00-21:00',
   sameAs: ['https://www.instagram.com/wedvibe.in_/'],
   logo: 'https://wedvibe.in/logo.png',

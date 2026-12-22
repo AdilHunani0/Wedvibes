@@ -2,7 +2,11 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import { buildTemplateMetaParams, generateMetaEventId, trackMetaPixelEvent } from '@/lib/meta-pixel'
+import {
+  buildTemplateMetaParams,
+  trackMetaPurchaseOnce,
+  trackMetaInitiateCheckoutOnce,
+} from '@/lib/meta-pixel'
 import type { Order, RazorpayOptions, RazorpayResponse } from '@/lib/types'
 
 interface RazorpayButtonProps {
@@ -64,7 +68,7 @@ export function RazorpayButton({ order, onSuccess, onFailure }: RazorpayButtonPr
         handler: async (res: RazorpayResponse) => {
           setLoading(true)
           try {
-            const purchaseEventId = generateMetaEventId('pur')
+            const purchaseEventId = order.id
             // Verify signature
             const verifyRes = await fetch('/api/orders/verify', {
               method: 'POST',
@@ -83,17 +87,16 @@ export function RazorpayButton({ order, onSuccess, onFailure }: RazorpayButtonPr
               throw new Error(verifyErr.error || 'Signature verification failed')
             }
 
-            trackMetaPixelEvent(
-              'Purchase',
-              buildTemplateMetaParams({
+            trackMetaPurchaseOnce({
+              orderOrPaymentId: purchaseEventId,
+              params: buildTemplateMetaParams({
                 id: order.template_id,
                 name: order.template?.name || 'Wedding Card',
                 category: order.template?.category,
-                priceInPaise: order.template?.price,
+                priceInPaise: data.amount ?? order.template?.price,
                 includeNumItems: true,
               }),
-              purchaseEventId
-            )
+            })
 
             onSuccess(res.razorpay_payment_id)
           } catch (err: unknown) {
@@ -110,6 +113,16 @@ export function RazorpayButton({ order, onSuccess, onFailure }: RazorpayButtonPr
       rzp.on('payment.failed', function (res: { error: { description: string } }) {
         setLoading(false)
         onFailure(res.error.description || 'Payment failed')
+      })
+      trackMetaInitiateCheckoutOnce({
+        checkoutId: order.id,
+        params: buildTemplateMetaParams({
+          id: order.template_id,
+          name: order.template?.name || 'Wedding Card',
+          category: order.template?.category,
+          priceInPaise: data.amount ?? order.template?.price,
+          includeNumItems: true,
+        }),
       })
       rzp.open()
       // Note: do NOT setLoading(false) here — the modal is non-blocking.

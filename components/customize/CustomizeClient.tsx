@@ -11,7 +11,13 @@ import toast from 'react-hot-toast'
 import { getSchemaForTemplate, generateInitialData } from '@/lib/template-schemas'
 import { useAuth } from '@/hooks/useAuth'
 import { useCredits } from '@/hooks/useCredits'
-import { buildTemplateMetaParams, generateMetaEventId, trackMetaPixelEvent } from '@/lib/meta-pixel'
+import {
+  buildTemplateMetaParams,
+  trackMetaPixelEvent,
+  trackMetaPurchaseOnce,
+  trackMetaInitiateCheckoutOnce,
+  trackMetaCreditsUsedOnce,
+} from '@/lib/meta-pixel'
 
 // ─── Razorpay script loader (idempotent) ──────────────────────────────────────
 function loadRazorpayScript(): Promise<boolean> {
@@ -193,7 +199,7 @@ export function CustomizeClient({
           },
           handler: async (res: RazorpayResponse) => {
             try {
-              const purchaseEventId = generateMetaEventId('pur')
+              const purchaseEventId = orderId
               const verifyRes = await fetch('/api/orders/verify', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -212,17 +218,16 @@ export function CustomizeClient({
                 throw new Error(verifyErr.error || 'Payment signature verification failed.')
               }
 
-              trackMetaPixelEvent(
-                'Purchase',
-                buildTemplateMetaParams({
+              trackMetaPurchaseOnce({
+                orderOrPaymentId: purchaseEventId,
+                params: buildTemplateMetaParams({
                   id: template.id,
                   name: template.name,
                   category: template.category,
-                  priceInPaise: template.price,
+                  priceInPaise: rzpOrder.amount ?? template.price,
                   includeNumItems: true,
                 }),
-                purchaseEventId
-              )
+              })
 
               resolve(res.razorpay_payment_id)
             } catch (err: unknown) {
@@ -235,6 +240,16 @@ export function CustomizeClient({
         const rzp = new (window as any).Razorpay(options)
         rzp.on('payment.failed', (res: { error: { description: string } }) => {
           reject(new Error(res.error?.description || 'Payment was unsuccessful. Please retry.'))
+        })
+        trackMetaInitiateCheckoutOnce({
+          checkoutId: orderId,
+          params: buildTemplateMetaParams({
+            id: template.id,
+            name: template.name,
+            category: template.category,
+            priceInPaise: rzpOrder.amount ?? template.price,
+            includeNumItems: true,
+          }),
         })
         rzp.open()
       })
@@ -251,14 +266,12 @@ export function CustomizeClient({
       // Step A: Create order record + save customization
       toast.loading('Saving details & processing payment...', { id: 'credit-pay' })
 
-      const checkoutEventId = generateMetaEventId('ic')
       const orderRes = await fetch('/api/orders/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           templateId: template.id,
           customization: formData,
-          metaEventId: checkoutEventId,
         }),
       })
 
@@ -266,18 +279,6 @@ export function CustomizeClient({
       if (!orderRes.ok) {
         throw new Error(orderBody.error || 'Failed to create order')
       }
-
-      trackMetaPixelEvent(
-        template.price === 0 ? 'Lead' : 'InitiateCheckout',
-        buildTemplateMetaParams({
-          id: template.id,
-          name: template.name,
-          category: template.category,
-          priceInPaise: template.price,
-          includeNumItems: true,
-        }),
-        checkoutEventId
-      )
 
       const { orderId } = orderBody
 
@@ -295,6 +296,13 @@ export function CustomizeClient({
         if (!payRes.ok) {
           throw new Error(payBody.error || 'Failed to process credit payment')
         }
+
+        trackMetaCreditsUsedOnce({
+          orderId,
+          templateId: template.id,
+          templateName: template.name,
+          creditsUsed: template.credit_cost || 0,
+        })
 
         refetchCredits()
       }
@@ -390,7 +398,6 @@ export function CustomizeClient({
       console.log('[Pay] Step B: creating order, templateId=', template.id)
       toast.loading('Saving your details…', { id: 'order-save' })
 
-      const checkoutEventId = generateMetaEventId('ic')
       const orderRes = await fetch('/api/orders/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -398,7 +405,6 @@ export function CustomizeClient({
           templateId: template.id,
           guestEmail: guestEmail || (currentUser ? undefined : 'guest@wedvibe.in'),
           customization: formData,
-          metaEventId: checkoutEventId,
         }),
       })
 
@@ -409,17 +415,18 @@ export function CustomizeClient({
         throw new Error(orderBody.error || `Order creation failed (${orderRes.status})`)
       }
 
-      trackMetaPixelEvent(
-        template.price === 0 ? 'Lead' : 'InitiateCheckout',
-        buildTemplateMetaParams({
-          id: template.id,
-          name: template.name,
-          category: template.category,
-          priceInPaise: template.price,
-          includeNumItems: true,
-        }),
-        checkoutEventId
-      )
+      if (template.price === 0) {
+        trackMetaPixelEvent(
+          'Lead',
+          buildTemplateMetaParams({
+            id: template.id,
+            name: template.name,
+            category: template.category,
+            priceInPaise: 0,
+            includeNumItems: true,
+          })
+        )
+      }
 
       const { orderId } = orderBody
       toast.success('Details saved!', { id: 'order-save' })

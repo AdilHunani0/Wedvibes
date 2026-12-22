@@ -41,6 +41,8 @@ export function Footer() {
               <li><Link href="/blog" className="hover:text-[#e8c97e] transition-colors">Read our blog</Link></li>
               <li><Link href="/contact" className="hover:text-[#e8c97e] transition-colors">Contact</Link></li>
               <li><Link href="/privacy" className="hover:text-[#e8c97e] transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-[#e8c97e] transition-colors">Terms of Service</Link></li>
+              <li><Link href="/refund-policy" className="hover:text-[#e8c97e] transition-colors">Refund Policy</Link></li>
             </ul>
           </div>
 

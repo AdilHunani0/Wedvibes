@@ -183,8 +183,8 @@ export default async function CityLandingPage({ params }: { params: Promise<{ ci
             {h1Text}
           </h1>
           <p className="text-[#6b3d2a] text-lg max-w-2xl mx-auto leading-relaxed">
-            Join hundreds of happy couples from {cityName} who chose WedVibe. Get a premium
-            animated digital wedding card in minutes — share instantly on WhatsApp.
+            Made in India by a small, dedicated team. Get an animated digital wedding card for your
+            celebration in {cityName} in minutes — share instantly on WhatsApp.
           </p>
           <div className="pt-4 flex flex-col sm:flex-row justify-center gap-4">
             <Link
@@ -252,9 +252,9 @@ export default async function CityLandingPage({ params }: { params: Promise<{ ci
                 Get Your {cityName} Digital Shaadi Card Today
               </h3>
               <p className="text-[#6b3d2a] text-base sm:text-lg leading-relaxed">
-                Simply choose a template, add your details, and share on WhatsApp. Thousands of couples
-                from {cityName} have already made the switch to digital invitations — join them and make
-                your wedding memorable from the very first invite.
+                Simply choose a template, add your details, and share on WhatsApp. Join couples
+                from {cityName} who are choosing digital invitations to make their wedding
+                memorable from the very first invite.
               </p>
             </div>
 

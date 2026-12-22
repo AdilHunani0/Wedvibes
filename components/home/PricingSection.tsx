@@ -13,6 +13,7 @@ const TIERS = [
       'Shareable link',
       'Mobile optimised',
       'Valid 30 days',
+      'Free minor edits within 48 hours',
     ]
   },
   { 
@@ -28,7 +29,7 @@ const TIERS = [
       'Floating elements & interactive walls',
       'RSVP button included',
       'Shareable link valid 365 days',
-      'No WedVibe watermark (Coming Soon)',
+      'Free minor edits within 48 hours',
     ]
   },
 ]

@@ -1,9 +1,9 @@
 import Link from 'next/link'
 
 export const metadata = {
-  title: "About WedVibe — India's Digital Shaadi Card Brand | WedVibe",
+  title: 'About WedVibe — Animated Digital Shaadi Cards | WedVibe',
   description:
-    "WedVibe is India's leading digital shaadi card platform. Animated wedding invitations at \u20b9499, shared on WhatsApp. Made with love for Indian couples.",
+    'WedVibe is made in India by a small, dedicated team. Animated digital wedding invitations starting ₹100, shared on WhatsApp.',
   alternates: { canonical: 'https://wedvibe.in/about' },
 }
 

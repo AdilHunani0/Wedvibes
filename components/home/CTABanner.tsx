@@ -18,7 +18,7 @@ export function CTABanner() {
           Your perfect invite awaits
         </h2>
         <p className="text-white/80 text-lg sm:text-xl mb-10 max-w-sm sm:max-w-xl mx-auto font-light leading-relaxed">
-          Join 2,400+ Indian families who shared their love stories with WedVibe
+          Join couples who are choosing digital invitations — made in India by a small, dedicated team
         </p>
         <Link
           href="/templates"

@@ -37,6 +37,13 @@ export async function POST(req: Request) {
       throw new Error(orderError?.message || 'Order not found')
     }
 
+    const wasAlreadyPaid =
+      order.status === 'paid' || order.status === 'generating' || order.status === 'delivered'
+
+    if (wasAlreadyPaid) {
+      return NextResponse.json({ success: true })
+    }
+
     // Update order status to paid
     const { error: updateError } = await supabaseAdmin
       .from('orders')
@@ -80,10 +87,10 @@ export async function POST(req: Request) {
       }).catch((err) => console.error('Background card generation start failed:', err))
     }
 
-    // Server-side Meta CAPI Purchase event (deduplicated with browser Pixel via metaEventId)
+    // Server-side Meta CAPI Purchase event (deduplicated with browser Pixel via order.id)
     await sendMetaWebsiteEvent({
       eventName: 'Purchase',
-      eventId: typeof metaEventId === 'string' ? metaEventId : `purchase_${order.id}`,
+      eventId: typeof metaEventId === 'string' ? metaEventId : order.id,
       fullName: order.profile?.full_name,
       userData: {
         email: recipientEmail || undefined,

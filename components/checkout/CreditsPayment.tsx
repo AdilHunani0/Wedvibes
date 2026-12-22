@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
+import { trackMetaCreditsUsedOnce } from '@/lib/meta-pixel'
 import type { Order } from '@/lib/types'
 
 interface CreditsPaymentProps {
@@ -34,6 +35,13 @@ export function CreditsPayment({ order, onSuccess, onFailure }: CreditsPaymentPr
         const errorData = await res.json().catch(() => ({}))
         throw new Error(errorData.error || 'Failed to complete credit payment')
       }
+
+      trackMetaCreditsUsedOnce({
+        orderId: order.id,
+        templateId: order.template_id,
+        templateName: order.template?.name,
+        creditsUsed: creditCost,
+      })
 
       onSuccess()
     } catch (err: unknown) {
