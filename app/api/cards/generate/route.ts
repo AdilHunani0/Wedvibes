@@ -61,13 +61,44 @@ export async function POST(req: Request) {
     const rawExtra = (customization?.extra_fields || {}) as Record<string, string>
     const p1Slug = generateSlug(customization?.person1_name || rawExtra.groom_name || 'groom')
     const p2Slug = generateSlug(customization?.person2_name || rawExtra.bride_name || 'bride')
-    const cardUrl = order.card_url || `${p1Slug}-and-${p2Slug}-${nanoid(6)}`
+    let cardUrl: string = order.card_url || ''
 
-    // Save card_url and set status to 'generating' atomically
-    await supabaseAdmin.from('orders').update({
-      status: 'generating',
-      card_url: cardUrl,   // Save URL immediately — even if rest fails, URL is registered
-    }).eq('id', order.id)
+    // Claim card_url atomically if not yet assigned so concurrent calls never overwrite each other's URL
+    if (!cardUrl) {
+      const candidateUrl = `${p1Slug}-and-${p2Slug}-${nanoid(6)}`
+      const { data: claimed } = await supabaseAdmin
+        .from('orders')
+        .update({
+          status: 'generating',
+          card_url: candidateUrl,
+        })
+        .eq('id', order.id)
+        .is('card_url', null)
+        .select('card_url')
+        .maybeSingle()
+
+      if (claimed?.card_url) {
+        cardUrl = claimed.card_url
+      } else {
+        const { data: refetched } = await supabaseAdmin
+          .from('orders')
+          .select('card_url')
+          .eq('id', order.id)
+          .single()
+        cardUrl = refetched?.card_url || candidateUrl
+        if (!forceRegenerate && refetched?.card_url) {
+          return NextResponse.json({
+            success: true,
+            message: 'Generation already in progress',
+            cardUrl,
+          })
+        }
+      }
+    } else {
+      await supabaseAdmin.from('orders').update({
+        status: 'generating',
+      }).eq('id', order.id)
+    }
 
     if (!template || !customization) {
       throw new Error('Template or customization details are missing')
@@ -403,12 +434,11 @@ export async function POST(req: Request) {
       throw uploadError
     }
 
-    // 8. Update order in Supabase
+    // 8. Update order in Supabase (never overwrite card_url once claimed)
     const { error: finalUpdateError } = await supabaseAdmin
       .from('orders')
       .update({
         status: 'delivered',
-        card_url: cardUrl,
         generated_card_path: fileName,
       })
       .eq('id', order.id)

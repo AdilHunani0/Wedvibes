@@ -7,7 +7,7 @@ import { sendMetaWebsiteEvent } from '@/lib/meta-capi'
 
 export async function POST(req: Request) {
   try {
-    const { orderId, razorpayOrderId, razorpayPaymentId, razorpaySignature, metaEventId } = await req.json()
+    const { orderId, razorpayOrderId, razorpayPaymentId, razorpaySignature, metaEventId, skipBackgroundGenerate } = await req.json()
 
     if (!orderId || !razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.json({ error: 'Missing payment details' }, { status: 400 })
@@ -69,13 +69,16 @@ export async function POST(req: Request) {
       }
     }
 
-    // Trigger card generation in the background (asynchronous fetch)
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-    fetch(`${appUrl}/api/cards/generate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderId: order.id }),
-    }).catch((err) => console.error('Background card generation start failed:', err))
+    // Trigger card generation in the background only when the caller won't immediately call /api/cards/generate itself
+    // (e.g. /checkout/[orderId] via RazorpayButton). CustomizeClient passes skipBackgroundGenerate: true and awaits generation directly.
+    if (!skipBackgroundGenerate) {
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+      fetch(`${appUrl}/api/cards/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: order.id }),
+      }).catch((err) => console.error('Background card generation start failed:', err))
+    }
 
     // Server-side Meta CAPI Purchase event (deduplicated with browser Pixel via metaEventId)
     await sendMetaWebsiteEvent({

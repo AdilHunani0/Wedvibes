@@ -129,7 +129,7 @@ export function CustomizeClient({
           const genResponse = await fetch('/api/cards/generate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ orderId, forceRegenerate: forceRegenerate || attempts > 1 }),
+            body: JSON.stringify({ orderId, forceRegenerate: forceRegenerate || attempts >= 4 }),
           })
 
           if (!genResponse.ok) {
@@ -203,6 +203,7 @@ export function CustomizeClient({
                   razorpayPaymentId: res.razorpay_payment_id,
                   razorpaySignature: res.razorpay_signature,
                   metaEventId: purchaseEventId,
+                  skipBackgroundGenerate: true,
                 }),
               })
 
